@@ -29,7 +29,8 @@ class SettingsDialogTest {
         rule.onNodeWithText("Cancellation level on tap").performClick()
         rule.waitForIdle()
         // Row title plus dialog title.
-        assertEquals(2, rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size)
+        val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
+        assertEquals("nodes after opening: $n", 2, n)
     }
 
     @Test
@@ -39,7 +40,8 @@ class SettingsDialogTest {
         rule.waitForIdle()
         Thread.sleep(800)
         rule.waitForIdle()
-        assertEquals(1, rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size)
+        val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
+        assertEquals("nodes after closing: $n", 1, n)
     }
 
     @Test
@@ -49,6 +51,7 @@ class SettingsDialogTest {
         rule.waitForIdle()
         Thread.sleep(800)
         rule.waitForIdle()
-        assertEquals(1, rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size)
+        val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
+        assertEquals("nodes after closing: $n", 1, n)
     }
 }
