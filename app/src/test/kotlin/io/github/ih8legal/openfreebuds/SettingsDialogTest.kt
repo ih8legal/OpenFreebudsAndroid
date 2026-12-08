@@ -4,6 +4,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import org.robolectric.RuntimeEnvironment
 import io.github.ih8legal.openfreebuds.ui.App
@@ -26,7 +28,12 @@ class SettingsDialogTest {
         rule.onNodeWithContentDescription("More options").performClick()
         rule.onNodeWithText("App settings").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Cancellation level on tap").performClick()
+        try {
+            rule.onNodeWithText("Cancellation level on tap").performClick()
+        } catch (e: AssertionError) {
+            rule.onRoot().printToLog("TREE")
+            throw e
+        }
         rule.waitForIdle()
         // Row title plus dialog title.
         val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
