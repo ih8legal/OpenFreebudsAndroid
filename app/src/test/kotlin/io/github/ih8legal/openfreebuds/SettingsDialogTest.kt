@@ -4,7 +4,8 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.onAllNodes
 import androidx.compose.ui.test.printToLog
 import androidx.compose.ui.test.performClick
 import org.robolectric.RuntimeEnvironment
@@ -31,7 +32,9 @@ class SettingsDialogTest {
         try {
             rule.onNodeWithText("Cancellation level on tap").performClick()
         } catch (e: AssertionError) {
-            rule.onRoot().printToLog("TREE")
+            val roots = rule.onAllNodes(isRoot())
+            for (i in 0 until roots.fetchSemanticsNodes().size) roots[i].printToLog("TREE$i")
+            println("FAILMSG " + e.message)
             throw e
         }
         rule.waitForIdle()
