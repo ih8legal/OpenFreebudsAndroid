@@ -33,7 +33,9 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import android.os.SystemClock
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -121,8 +123,27 @@ fun SettingRow(
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = trailing,
         colors = transparentItem,
-        modifier = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier,
+        modifier =
+            if (onClick != null) {
+                Modifier.clickable { if (DialogGuard.allowed()) onClick() }
+            } else {
+                Modifier
+            },
     )
+}
+
+/**
+ * The tap that closes a dialog can fall through to the row underneath and reopen it, so rows ignore
+ * clicks for a moment after any [ChoiceDialog] has left the screen.
+ */
+object DialogGuard {
+    @Volatile private var closedAt = 0L
+
+    fun allowed() = SystemClock.uptimeMillis() - closedAt > 600
+
+    fun markClosed() {
+        closedAt = SystemClock.uptimeMillis()
+    }
 }
 
 @Composable
@@ -145,6 +166,7 @@ fun <T> ChoiceDialog(
     onSelect: (T) -> Unit,
     onDismiss: () -> Unit,
 ) {
+    DisposableEffect(Unit) { onDispose { DialogGuard.markClosed() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
