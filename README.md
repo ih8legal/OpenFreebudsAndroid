@@ -1,135 +1,63 @@
 <div align="center">
-<img src="docs/logo.png" width="192px" alt="" />
-<h1>OpenFreebuds</h1>
-<p>Desktop application to manage wireless headphones from HUAWEI/Honor</p>
-<p>
-<img src="https://img.shields.io/github/v/release/melianmiko/openfreebuds" alt="Last release"/>
-<img src="https://img.shields.io/aur/last-modified/openfreebuds" alt="Last AUR release"/>
-<a href="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml">
-<img src="https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml/badge.svg" alt="Test build status"/>
-</a>
-</p>
-<p>
-<a href="https://mmk.pw/en/openfreebuds"><b>💿 Download binaries</b></a> | <a href="https://mmk.pw/en/openfreebuds/help/"><b>❓ FAQ</b></a>
-</p>
-<p>
-<img alt="Tray menu preview" src="docs/preview_0.png" />
-</p>
+<img src="docs/logo.png" width="128px" alt="" />
+<h1>OpenFreebuds for Android</h1>
+<p>Control HUAWEI and HONOR earbuds from your phone, without the official app.</p>
 </div>
 
-This application allows to control HUAWEI FreeBuds earphone settings from PC. Check exact battery level, toggle noise cancellation, control built-in equalizer, change gestures, and all other in-device settings and features are now available without official mobile application.
+An Android port of [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds), written in Kotlin with a
+native Material 3 (Material You) interface. It talks to the earbuds over Bluetooth Classic using the same
+reverse-engineered protocol as the desktop application.
 
-Features
----------
+## Features
 
-- Dynamic system tray icon that shows current active noise cancellation mode and battery level;
-- Tray menu with battery levels and active noise cancellation settings;
-- Optional separate numeric tray icons for the left earbud, right earbud, and charging case;
-- Ability to change voice language (not all devices supported);
-- Device settings dialog, eg. change equalizer preset, gesture actions, etc;
-- Built-in HTTP-server for remote control & scripting;
-- Built-in global hotkeys support (for Windows and Xorg-Linux)
+- **Quick Settings tile**: tap to cycle noise control, long-press to open the app. Battery of each earbud
+  and the case shows in the tile subtitle. The Bluetooth connection is opened on demand and closed again
+  shortly after the shade collapses, so there is no background service or notification.
+- **Noise control**: cancellation, awareness and off, plus levels (comfortable, normal, ultra, dynamic,
+  voice boost) where the model supports them.
+- **Battery** for left, right and case, with charging state.
+- **Gestures**: double tap, triple tap, press and hold, noise control cycle, swipe, power button.
+- **Equalizer**: built-in presets, custom presets with per-band sliders, save and discard.
+- **Sound quality preference**, **low latency mode**, **wear detection** (pause when removed).
+- **Dual connect** (multipoint) management.
+- **Voice prompt language** and **device information**.
+- Profiles for every model OpenFreebuds supports, and a manual profile picker for renamed or unknown ones.
 
-![Settings preview](docs/preview_1.png)
+Not ported because they only make sense on a desktop: tray icons, global hotkeys and the HTTP server.
 
-### Battery tray indicators
+## Supported devices
 
-Enable **Application → Tray battery → Show battery percentages in the system tray**
-to display each reported earbud/case level as a separate number, without a `%` sign.
-The indicators are disabled by default. Each indicator has independent text and
-background colors, optional transparency, Normal/Bold font weight (Bold by default),
-and text size from 50% to 100% of the largest size that fits its tray icon. The preview uses sample battery levels;
-changes are saved and applied immediately.
+Same list as OpenFreebuds, see [docs/devices](docs/devices). Models that are marked untested there are
+untested here too. Pair the earbuds in the system Bluetooth settings first.
 
-Hover over an indicator to identify the earbud or case. Left-click opens the
-settings window, and right-click opens the existing tray menu. Indicators hide
-when disconnected, disabled, or when their individual battery level is unavailable.
-Devices reporting only an aggregate battery level do not get additional indicators.
+## Install
 
-The desktop controls tray visibility and ordering. On Windows, indicators may
-initially appear in the hidden-icons (`^`) menu. The application creates them in
-left/right/case order, but cannot force their final position in the Windows tray.
+Debug builds are produced by GitHub Actions on every push: open the latest run of the *Build APK* workflow
+and download the `OpenFreebuds-debug-apk` artifact. Requires Android 10 or newer.
 
-Device compatibility
-------------------------
+To keep the same signature between builds (so updates install over each other), add these repository
+secrets: `DEBUG_KEYSTORE_B64`, `DEBUG_STORE_PASSWORD`, `DEBUG_KEY_ALIAS`, `DEBUG_KEY_PASSWORD`.
+Without them every build is signed with a throwaway debug key.
 
-See device page to get information about supported features.
-If your device isn't listed here, you could try to use it with profile for other model.
+## Build
 
-- [HUAWEI FreeBuds 3](./docs/devices/HUAWEI_FreeBuds_3.md)
-- [HUAWEI FreeBuds 4i](./docs/devices/HUAWEI_FreeBuds_4i.md)
-  - **HONOR Earbuds 2 / 2 SE / 2 Lite** is same
-- [HONOR Earbuds S2](./docs/devices/HONOR_Earbuds_S2.md)
-- [HUAWEI FreeBuds 5i](./docs/devices/HUAWEI_FreeBuds_5i.md)
-- [HUAWEI FreeBuds 6i](./docs/devices/HUAWEI_FreeBuds_6i.md)
-- [HUAWEI FreeBuds Pro](./docs/devices/HUAWEI_FreeBuds_Pro.md)
-- [HUAWEI FreeBuds Pro 2](./docs/devices/HUAWEI_FreeBuds_Pro_2.md)
-- [HUAWEI FreeBuds Pro 3](./docs/devices/HUAWEI_FreeBuds_Pro_3.md)
-- [HUAWEI FreeBuds Pro 4](./docs/devices/HUAWEI_FreeBuds_Pro_4.md)
-- [HUAWEI FreeBuds SE](./docs/devices/HUAWEI_FreeBuds_SE.md)
-- [HUAWEI FreeBuds SE 2](./docs/devices/HUAWEI_FreeBuds_SE_2.md)
-- [HUAWEI FreeBuds SE 4 ANC](./docs/devices/HUAWEI_FreeBuds_SE_4.md)
-- [HUAWEI FreeBuds Studio](./docs/devices/HUAWEI_FreeBuds_Studio.md)
-- [HUAWEI FreeClip](./docs/devices/HUAWEI_FreeClip.md)
-- [HUAWEI FreeClip 2](./docs/devices/HUAWEI_FreeClip_2.md)
-- [HUAWEI FreeLace Pro](./docs/devices/HUAWEI_FreeLace_Pro.md)
-- [HUAWEI FreeLace Pro 2](./docs/devices/HUAWEI_FreeLace_Pro_2.md)
+```
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+```
 
-May also work with newer/older devices in same series. If you want to get better compatibility of some model, you could [create Bluetooth traffic dump](https://mmk.pw/en/posts/ofb-contribution/) to help making OpenFreebuds better.
+Needs JDK 21 and the Android SDK. No Android Studio required.
 
-Download & install
------------------
+## Credits
 
-Common installation options:
+- [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds) by [MelianMiko](https://github.com/melianmiko) and
+  contributors: the protocol research, per-model device profiles, equalizer presets and the application logo.
+  The Kotlin code here is a port of the Python driver in `openfreebuds/driver/huawei`, which is kept in this
+  repository unchanged for reference. The original README is in
+  [docs/README_upstream.md](docs/README_upstream.md).
+- The first quick settings tile prototype was built with Google Antigravity.
+- HUAWEI and HONOR are trademarks of their owners. This project is not affiliated with or endorsed by them.
 
-[![Download for Windows](./docs/img/windows.png)](https://mmk.pw/en/openfreebuds/download/)
-[![Available in FlatHub](./docs/img/flathub.png)](https://flathub.org/apps/pw.mmk.OpenFreebuds)
+## License
 
-All installation options:
-
-| Platform                                   | Package manager                                                                            | Command / Link                                                                               |
-|--------------------------------------------|--------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------|
-| ![](./docs/img/i_win32.png) Windows        | Direct install                                                                             | [Website](https://mmk.pw/en/openfreebuds/download) or [releases](./releases)                 |
-| ![](./docs/img/i_win32.png) Windows¹       | [Winget](https://learn.microsoft.com/en-us/windows/package-manager/winget/) (preinstalled) | <pre>winget install MelianMiko.OpenFreebuds</pre>                                            |
-| ![](./docs/img/i_win32.png) Windows¹       | [Scoop](https://scoop.sh/)                                                                 | <pre>scoop bucket add extras<br/>scoop install openfreebuds</pre>                            |
-| ![](./docs/img/i_linux.png) Any linux      | [Flathub](https://flathub.org/apps/pw.mmk.OpenFreebuds)                       | <pre>flatpak install pw.mmk.OpenFreebuds</pre>                                               |
-| ![](./docs/img/i_debian.png) Debian/Ubuntu | APT                                                                                        | <pre>curl -s https://st.mmk.pw/debiansetup \| sudo bash -<br/>sudo apt install openfreebuds</pre> |
-| ![](./docs/img/i_fedora.png) Fedora | DNF | <pre>sudo dnf config-manager addrepo \\<br/>    --from-repofile https://st.mmk.pw/melianmiko.repo<br/>sudo dnf install openfreebuds</pre> |
-| ![](./docs/img/i_arch.png) ArchLinux       | [Yay](https://github.com/Jguer/yay) for AUR                                                | <pre>yay -S openfreebuds</pre>                                                               |
-| ![](./docs/img/i_nix.png) NixOS¹ 25.11+    | NixPkgs                                                                                    | [openfreebuds](https://search.nixos.org/packages?channel=unstable&query=openfreebuds)        |
-
-Most recent `dev`-binaries can be found as [GitHub Actions](https://github.com/melianmiko/OpenFreebuds/actions/workflows/on_push.yml) build artifacts.
-
-> ¹community-maintained
-
-Build from sources
--------------
-
-### Build dependencies
-
-**Windows 10/11**:
-- [Just](https://github.com/casey/just);
-- [Python](https://www.python.org/downloads/) (3.13+), [PDM](https://pdm-project.org/en/latest/);
-  - Do not Python from Microsoft Store;
-- (optional) [NSIS](https://nsis.sourceforge.io/Download), [UPX](https://upx.github.io/).
-
-**Linux**:
-- [Just](https://github.com/casey/just);
-- Python (3.13+), [PDM](https://pdm-project.org/en/latest/);
-- Qt 6.0+ development tools, at least Linguist's `lrelease`.
-
-**macOS** (experimental, tested only on Intel-based macOS):
-- [Python](https://www.python.org/downloads/) (3.13+), [PDM](https://pdm-project.org/en/latest/);
-  - PDM with python from website can be added via `pip3 install -U pipx && python3 -m pipx install pdm && python3 -m pipx ensurepath`;
-  - For now, if using python from homebrew, you must symlink it to `python` since scripts doesn't use `python3` command;
-- [Just](https://github.com/casey/just) (`brew install just`);
-- Qt 6.0+ development tools, at least Linguist's `lrelease` (`brew install qttools`).
-
-### Prepare environment
-
-1. Obtain dependencies: `pdm install`;
-2. Try to run it: `just start`;
-3. Make release binary:
-  - Windows: `just win32`;
-  - Linux: `just debian fedora`;
-  - macOS: `just macos`.
+[GPL-3.0-or-later](LICENSE), the same as OpenFreebuds.

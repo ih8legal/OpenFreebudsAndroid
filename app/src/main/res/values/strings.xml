@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">OpenFreebuds</string>
+    <string name="app_desc">Control HUAWEI and HONOR earbuds from Android</string>
+    <string name="tile_label">Noise control</string>
+    <string name="tile_unavailable">Unavailable</string>
+    <string name="tile_connecting">Connecting…</string>
+
+    <!-- Connection status -->
+    <string name="status_connecting">Connecting to %1$s…</string>
+    <string name="status_connected">Connected to %1$s</string>
+    <string name="err_permission">Allow access to nearby devices so the app can talk to your earbuds.</string>
+    <string name="err_bt_off">Bluetooth is turned off.</string>
+    <string name="err_no_device">No supported earbuds are paired. Pair them in the system Bluetooth settings first, or choose a device manually.</string>
+    <string name="err_unsupported">%1$s is not a known model. Pick the closest profile to try it anyway.</string>
+    <string name="err_connect">Could not connect. Make sure the earbuds are on, in range and connected to this phone.</string>
+    <string name="err_lost">The connection was lost.</string>
+    <string name="err_command">The earbuds did not accept that change.</string>
+    <string name="btn_grant">Allow</string>
+    <string name="btn_retry">Try again</string>
+    <string name="btn_choose_device">Choose device</string>
+    <string name="btn_bluetooth_settings">Bluetooth settings</string>
+
+    <!-- Navigation -->
+    <string name="back">Back</string>
+    <string name="more">More options</string>
+    <string name="nav_gestures">Gestures</string>
+    <string name="nav_gestures_summary">Taps, long press and swipe</string>
+    <string name="nav_equalizer">Equalizer</string>
+    <string name="nav_equalizer_summary">Presets and custom curves</string>
+    <string name="nav_dual_connect">Dual connect</string>
+    <string name="nav_dual_connect_summary">Connect to two devices at once</string>
+    <string name="nav_voice_language">Voice prompt language</string>
+    <string name="nav_info">Device information</string>
+    <string name="nav_settings">App settings</string>
+    <string name="nav_about">About and credits</string>
+    <string name="nav_device">Device</string>
+
+    <!-- Home -->
+    <string name="section_battery">Battery</string>
+    <string name="battery_left">Left</string>
+    <string name="battery_right">Right</string>
+    <string name="battery_case">Case</string>
+    <string name="battery_overall">Earbuds</string>
+    <string name="battery_charging">Charging</string>
+    <string name="section_noise">Noise control</string>
+    <string name="anc_off">Off</string>
+    <string name="anc_cancel">Cancellation</string>
+    <string name="anc_aware">Awareness</string>
+    <string name="level_comfort">Comfortable</string>
+    <string name="level_normal">Normal</string>
+    <string name="level_ultra">Ultra</string>
+    <string name="level_dynamic">Dynamic</string>
+    <string name="level_voice_boost">Voice boost</string>
+    <string name="section_features">Features</string>
+    <string name="auto_pause">Pause when removed</string>
+    <string name="auto_pause_summary">Pause playback when an earbud leaves your ear</string>
+    <string name="low_latency">Low latency mode</string>
+    <string name="low_latency_summary">Reduce audio delay for games and video</string>
+    <string name="sound_quality">Sound quality preference</string>
+    <string name="sq_connectivity">Connection</string>
+    <string name="sq_quality">Sound</string>
+    <string name="in_ear">In ear</string>
+    <string name="in_ear_yes">Both earbuds are being worn</string>
+    <string name="in_ear_no">Not worn</string>
+
+    <!-- Gestures -->
+    <string name="title_gestures">Gestures</string>
+    <string name="group_double_tap">Double tap</string>
+    <string name="group_triple_tap">Triple tap</string>
+    <string name="group_long_press">Press and hold</string>
+    <string name="group_other">Other</string>
+    <string name="action_double_left">Left earbud</string>
+    <string name="action_double_right">Right earbud</string>
+    <string name="action_in_call">While on a call</string>
+    <string name="action_long_left">Left earbud</string>
+    <string name="action_long_right">Right earbud</string>
+    <string name="action_cycle_left">Left earbud modes</string>
+    <string name="action_cycle_right">Right earbud modes</string>
+    <string name="action_long_legacy">Press and hold</string>
+    <string name="action_swipe">Swipe on stem</string>
+    <string name="action_power">Double press power button</string>
+    <string name="tap_action_off">No action</string>
+    <string name="tap_action_pause">Play / pause</string>
+    <string name="tap_action_next">Next track</string>
+    <string name="tap_action_prev">Previous track</string>
+    <string name="tap_action_assistant">Voice assistant</string>
+    <string name="tap_action_switch_anc">Switch noise control</string>
+    <string name="tap_action_answer">Answer or end call</string>
+    <string name="tap_action_vol_up">Volume up</string>
+    <string name="tap_action_vol_down">Volume down</string>
+    <string name="tap_action_change_volume">Change volume</string>
+    <string name="tap_action_switch_device">Switch device</string>
+    <string name="noise_control_disabled">Disabled</string>
+    <string name="noise_control_off_on">Off, cancellation</string>
+    <string name="noise_control_off_on_aw">Off, cancellation, awareness</string>
+    <string name="noise_control_on_aw">Cancellation, awareness</string>
+    <string name="noise_control_off_aw">Off, awareness</string>
+    <string name="noise_control_off_an">Off, cancellation</string>
+    <string name="action_unknown">Action %1$s</string>
+    <string name="unknown_value">Unknown (%1$s)</string>
+
+    <!-- Equalizer -->
+    <string name="title_equalizer">Equalizer</string>
+    <string name="eq_preset">Preset</string>
+    <string name="eq_bands">Custom curve</string>
+    <string name="eq_band">Band %1$d</string>
+    <string name="eq_save">Save</string>
+    <string name="eq_discard">Discard</string>
+    <string name="eq_unsaved">Changes are not saved to the earbuds yet.</string>
+    <string name="eq_new">New preset</string>
+    <string name="eq_new_name">Preset name</string>
+    <string name="eq_delete">Delete preset</string>
+    <string name="eq_delete_confirm">Delete “%1$s”?</string>
+    <string name="eq_too_many">The earbuds can only store %1$d custom presets. Delete one first.</string>
+    <string name="eq_copy_note">This preset is not built into your earbuds; it will be created as a custom preset.</string>
+    <string name="eq_templates">Add from template</string>
+    <string name="eq_preset_default">Default</string>
+    <string name="eq_preset_hardbass">Bass boost</string>
+    <string name="eq_preset_treble">Treble boost</string>
+    <string name="eq_preset_voices">Voices</string>
+    <string name="eq_preset_symphony">Symphony</string>
+    <string name="eq_preset_hi_fi_live">Hi-Fi Live</string>
+    <string name="eq_unknown_preset">Preset %1$s</string>
+
+    <!-- Dual connect -->
+    <string name="title_dual_connect">Dual connect</string>
+    <string name="dc_enabled">Connect to two devices</string>
+    <string name="dc_devices">Paired devices</string>
+    <string name="dc_none">No devices reported yet.</string>
+    <string name="dc_connected">Connected</string>
+    <string name="dc_playing">Playing</string>
+    <string name="dc_disconnected">Not connected</string>
+    <string name="dc_preferred">Preferred device</string>
+    <string name="dc_make_preferred">Make preferred</string>
+    <string name="dc_connect">Connect</string>
+    <string name="dc_disconnect">Disconnect</string>
+    <string name="dc_auto_connect">Connect automatically</string>
+    <string name="dc_unpair">Unpair</string>
+    <string name="dc_refresh">Refresh</string>
+
+    <!-- Info -->
+    <string name="title_info">Device information</string>
+    <string name="info_model">Model</string>
+    <string name="info_submodel">Submodel</string>
+    <string name="info_software">Firmware</string>
+    <string name="info_hardware">Hardware version</string>
+    <string name="info_serial">Serial number</string>
+    <string name="info_serial_left">Left serial number</string>
+    <string name="info_serial_right">Right serial number</string>
+    <string name="info_profile">Profile</string>
+    <string name="info_address">Bluetooth address</string>
+
+    <!-- Voice language -->
+    <string name="voice_language_title">Voice prompt language</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="ok">OK</string>
+    <string name="delete">Delete</string>
+
+    <!-- Settings -->
+    <string name="title_settings">App settings</string>
+    <string name="settings_device">Earbuds</string>
+    <string name="settings_device_auto">Automatic (first supported paired device)</string>
+    <string name="settings_profile">Model profile</string>
+    <string name="settings_profile_auto">Detect from name</string>
+    <string name="settings_tile">Quick Settings tile</string>
+    <string name="settings_tile_cycle">Tap cycle</string>
+    <string name="settings_tile_level">Cancellation level on tap</string>
+    <string name="settings_tile_level_last">Last used</string>
+    <string name="settings_add_tile">Add tile to Quick Settings</string>
+    <string name="settings_add_tile_summary">Tap to cycle noise control without opening the app</string>
+    <string name="settings_tile_added">Tile added</string>
+    <string name="settings_tile_manual">Open Quick Settings, choose edit, and drag “Noise control” in.</string>
+    <string name="cycle_all">Cancellation, awareness, off</string>
+    <string name="cycle_cancel_aware">Cancellation and awareness</string>
+    <string name="cycle_cancel_off">Cancellation and off</string>
+    <string name="cycle_aware_off">Awareness and off</string>
+
+    <!-- About -->
+    <string name="title_about">About</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_summary">An Android port of OpenFreebuds for HUAWEI and HONOR earbuds. Not affiliated with or endorsed by HUAWEI or HONOR.</string>
+    <string name="about_credits">Credits</string>
+    <string name="about_credit_upstream">OpenFreebuds by MelianMiko: the reverse-engineered protocol, device profiles and app logo this port is built on.</string>
+    <string name="about_credit_first">The first prototype of the quick settings tile was built with Google Antigravity.</string>
+    <string name="about_license">License</string>
+    <string name="about_license_text">Licensed under the GNU General Public License v3.0 or later, the same license as OpenFreebuds. The source code is available on GitHub.</string>
+    <string name="about_open_upstream">OpenFreebuds on GitHub</string>
+    <string name="about_open_source">Source code of this app</string>
+    <string name="about_device_support">Device support is inherited from OpenFreebuds; features marked untested there may not work on your model.</string>
+</resources>

@@ -1,0 +1,11 @@
+.github/** linguist-detectable=true
+.github/** -linguist-documentation
+*.sh linguist-detectable=true
+*.yml linguist-detectable=true
+*.toml linguist-detectable=true
+# The original desktop application is kept for reference only.
+/openfreebuds/** linguist-vendored
+/openfreebuds_qt/** linguist-vendored
+/openfreebuds_backend/** linguist-vendored
+/openfreebuds_cmd/** linguist-vendored
+/scripts/** linguist-vendored
