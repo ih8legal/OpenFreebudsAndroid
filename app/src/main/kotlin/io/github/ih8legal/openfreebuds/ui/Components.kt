@@ -115,8 +115,9 @@ private val transparentItem
 fun SettingRow(
     title: String,
     summary: String? = null,
-    onClick: (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
+    // Keep last: callers pass the click handler as a trailing lambda.
+    onClick: (() -> Unit)? = null,
 ) {
     ListItem(
         headlineContent = { Text(title) },

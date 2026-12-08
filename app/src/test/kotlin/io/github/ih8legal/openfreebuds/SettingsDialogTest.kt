@@ -1,22 +1,22 @@
 package io.github.ih8legal.openfreebuds
 
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.isRoot
-import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.performClick
-import org.robolectric.RuntimeEnvironment
-import io.github.ih8legal.openfreebuds.ui.App
 import io.github.ih8legal.openfreebuds.ui.AppViewModel
+import io.github.ih8legal.openfreebuds.ui.SettingsScreen
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
+/** Regression test: choice dialogs used to reopen forever because the row click handler ran during composition. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w411dp-h2400dp-xxhdpi")
 class SettingsDialogTest {
@@ -24,78 +24,34 @@ class SettingsDialogTest {
 
     private fun count() = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
 
-    private fun dump(label: String) {
-        val roots = rule.onAllNodes(isRoot())
-        val n = roots.fetchSemanticsNodes().size
-        println("STEP $label: levelNodes=${count()} roots=$n")
-        for (i in 0 until n) println("STEP $label root$i:\n" + roots[i].printToString(maxDepth = 40).lines().filter { it.contains("Text =") || it.contains("Node #") }.joinToString("\n"))
+    private fun showSettings() {
+        val app = RuntimeEnvironment.getApplication()
+        rule.setContent { SettingsScreen(AppViewModel(app), remember { SnackbarHostState() }) {} }
+        rule.waitForIdle()
     }
 
-    private fun openLevelDialog() {
-        val app = RuntimeEnvironment.getApplication()
-        rule.setContent { App(AppViewModel(app), requestPermission = {}) }
-        dump("initial")
-        rule.onNodeWithContentDescription("More options").performClick()
-        dump("menu-open")
-        rule.onNodeWithText("App settings").performClick()
-        rule.waitForIdle()
-        dump("after-nav")
+    private fun openDialog() {
+        showSettings()
+        assertEquals("no dialog before any click", 1, count())
         rule.onNodeWithText("Cancellation level on tap").performClick()
         rule.waitForIdle()
-        dump("after-row-click")
-        assertEquals("nodes after opening: ${count()}", 2, count())
+        // Row title plus dialog title.
+        assertEquals(2, count())
     }
 
     @Test
     fun closeButtonClosesDialog() {
-        openLevelDialog()
+        openDialog()
         rule.onNodeWithText("Close").performClick()
         rule.waitForIdle()
-        Thread.sleep(800)
-        rule.waitForIdle()
-        val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
-        assertEquals("nodes after closing: $n", 1, n)
+        assertEquals(1, count())
     }
 
     @Test
     fun pickingOptionClosesDialog() {
-        openLevelDialog()
+        openDialog()
         rule.onNodeWithText("Ultra").performClick()
         rule.waitForIdle()
-        Thread.sleep(800)
-        rule.waitForIdle()
-        val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
-        assertEquals("nodes after closing: $n", 1, n)
-    }
-
-    private fun openAlone() {
-        val app = RuntimeEnvironment.getApplication()
-        rule.setContent {
-            val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
-            io.github.ih8legal.openfreebuds.ui.SettingsScreen(AppViewModel(app), snackbar) {}
-        }
-        rule.waitForIdle()
-        dump("alone-initial")
-    }
-
-    @Test
-    fun aloneInitialHasNoDialog() {
-        openAlone()
-        assertEquals("nodes initially: ${count()}", 1, count())
-    }
-
-    @Test
-    fun aloneRowClickOpensThenCloseCloses() {
-        openAlone()
-        rule.onNodeWithText("Cancellation level on tap").performClick()
-        rule.waitForIdle()
-        dump("alone-opened")
-        assertEquals(2, count())
-        rule.onNodeWithText("Close").performClick()
-        rule.waitForIdle()
-        Thread.sleep(900)
-        rule.waitForIdle()
-        dump("alone-closed")
-        assertEquals("nodes after close: ${count()}", 1, count())
+        assertEquals(1, count())
     }
 }
