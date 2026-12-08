@@ -67,4 +67,35 @@ class SettingsDialogTest {
         val n = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
         assertEquals("nodes after closing: $n", 1, n)
     }
+
+    private fun openAlone() {
+        val app = RuntimeEnvironment.getApplication()
+        rule.setContent {
+            val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+            io.github.ih8legal.openfreebuds.ui.SettingsScreen(AppViewModel(app), snackbar) {}
+        }
+        rule.waitForIdle()
+        dump("alone-initial")
+    }
+
+    @Test
+    fun aloneInitialHasNoDialog() {
+        openAlone()
+        assertEquals("nodes initially: ${count()}", 1, count())
+    }
+
+    @Test
+    fun aloneRowClickOpensThenCloseCloses() {
+        openAlone()
+        rule.onNodeWithText("Cancellation level on tap").performClick()
+        rule.waitForIdle()
+        dump("alone-opened")
+        assertEquals(2, count())
+        rule.onNodeWithText("Close").performClick()
+        rule.waitForIdle()
+        Thread.sleep(900)
+        rule.waitForIdle()
+        dump("alone-closed")
+        assertEquals("nodes after close: ${count()}", 1, count())
+    }
 }
