@@ -131,7 +131,11 @@ class RfcommLink(private val socket: BluetoothSocket) {
                 try {
                     val socket =
                         withContext(Dispatchers.IO) {
-                            adapter?.cancelDiscovery()
+                            // Needs BLUETOOTH_SCAN on Android 12+, which we do not request; we never scan, so skip on failure.
+                            try {
+                                adapter?.cancelDiscovery()
+                            } catch (_: SecurityException) {
+                            }
                             val created = factory()
                             // connect() can block for a long time on a wrong service; closing the socket aborts it.
                             watchdog = scope.launch { delay(CONNECT_TIMEOUT_MS); try { created.close() } catch (_: IOException) {} }
