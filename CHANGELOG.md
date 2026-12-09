@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Launcher icon rescaled into the adaptive icon safe zone so circle, squircle and other masks no longer crop it, plus a monochrome layer for themed icons.
 - Fixed every connection attempt failing with a BLUETOOTH_SCAN SecurityException on Android 12+.
 - Connection now mirrors the working reference tile app: a socket that connects on the standard serial UUID
   or channel 1 is accepted without a handshake probe, and a feature the earbuds do not answer no longer
