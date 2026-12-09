@@ -145,9 +145,13 @@ class RfcommLink(private val socket: BluetoothSocket) {
                     link = RfcommLink(socket)
                     val session = makeSession(link)
                     link.startReading(scope, onPacket = session::receive, onClosed = { session.close() })
-                    // Handshake: the device must answer a basic request on this channel.
-                    val reply = session.send(HuaweiPacket.read(Cmd.BATTERY_READ, 1, 2, 3), 3000)
-                    reply?.let { session.receive(it) }
+                    // Same as the reference ANC tile app: a socket that connects on the standard serial UUID
+                    // (or channel 1) is accepted as is. Only speculative channel/UUID scans must prove themselves
+                    // by answering a request, otherwise a random service could be mistaken for the earbuds.
+                    if (name !in TRUSTED) {
+                        val reply = session.send(HuaweiPacket.read(Cmd.BATTERY_READ, 1, 2, 3), 3000)
+                        reply?.let { session.receive(it) }
+                    }
                     Log.i(TAG, "connected via $name")
                     return link to session
                 } catch (e: Exception) {
@@ -164,5 +168,6 @@ class RfcommLink(private val socket: BluetoothSocket) {
         }
 
         private const val CONNECT_TIMEOUT_MS = 8000L
+        private val TRUSTED = setOf("spp-uuid", "spp-uuid-insecure", "channel-1", "channel-1-insecure")
     }
 }

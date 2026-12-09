@@ -118,10 +118,34 @@ class HuaweiSession(
 
     /** Initialise core handlers first so callers can use ANC/battery quickly, then the rest. */
     suspend fun start() {
-        for (handler in handlers.filter { it.core }) handler.init()
+        // A handler the earbuds do not answer must not take the whole connection down (the reference
+        // ANC tile app also tolerates a failed battery read); only fail if no core handler works.
+        var lastError: Exception? = null
+        var worked = 0
+        val core = handlers.filter { it.core }
+        for (handler in core) {
+            try {
+                handler.init()
+                if (handler.initSucceeded) worked++
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.w(TAG, "core handler ${handler::class.simpleName} failed: ${e.message}")
+                lastError = e
+            }
+        }
+        if (core.isNotEmpty() && worked == 0) throw lastError ?: ProtocolTimeoutException("Connected, but the earbuds did not answer any request")
         scope.launch {
             try {
-                for (handler in handlers.filter { !it.core }) handler.init()
+                for (handler in handlers.filter { !it.core }) {
+                    try {
+                        handler.init()
+                    } catch (e: kotlinx.coroutines.CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Log.w(TAG, "handler ${handler::class.simpleName} failed: ${e.message}")
+                    }
+                }
             } finally {
                 mutableReady.value = true
             }
