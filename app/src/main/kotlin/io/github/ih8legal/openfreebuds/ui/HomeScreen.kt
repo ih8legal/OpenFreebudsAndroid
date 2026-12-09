@@ -229,6 +229,9 @@ private fun StatusCard(
                                     context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
                                 }) { Text(stringResource(R.string.btn_bluetooth_settings)) }
                                 TextButton(onClick = { vm.retry() }) { Text(stringResource(R.string.btn_retry)) }
+                                TextButton(onClick = { navigate(Screen.SETTINGS) }) {
+                                    Text(stringResource(R.string.btn_choose_device))
+                                }
                             }
                             Reason.UNSUPPORTED_DEVICE ->
                                 FilledTonalButton(onClick = { navigate(Screen.SETTINGS) }) {

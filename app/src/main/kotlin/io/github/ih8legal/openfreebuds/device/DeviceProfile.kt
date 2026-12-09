@@ -202,13 +202,27 @@ object Profiles {
 
     fun byId(id: String?): DeviceProfile? = all.firstOrNull { it.id == id }
 
-    /** Exact (case-insensitive) match on the Bluetooth name, then the longest known name it contains. */
+    private fun norm(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
+
+    /** Same names without the vendor prefix, so "FreeBuds Pro 4" and "HUAWEI FreeBuds Pro4" both match. */
+    private val byNormalizedName: Map<String, DeviceProfile> =
+        buildMap {
+            for ((name, profile) in byName) {
+                put(norm(name), profile)
+                if (name.startsWith("HUAWEI ")) put(norm(name.removePrefix("HUAWEI ")), profile)
+            }
+        }
+
+    /**
+     * Match a Bluetooth name ignoring case, spaces and punctuation: exact first, then the longest known
+     * name contained in it (so renamed devices like "Alice's FreeBuds Pro 4" still work).
+     */
     fun forBluetoothName(name: String?): DeviceProfile? {
-        val trimmed = name?.trim().orEmpty()
-        if (trimmed.isEmpty()) return null
-        byName.entries.firstOrNull { it.key.equals(trimmed, ignoreCase = true) }?.let { return it.value }
-        return byName.entries
-            .filter { trimmed.contains(it.key, ignoreCase = true) }
+        val n = norm(name.orEmpty())
+        if (n.isEmpty()) return null
+        byNormalizedName[n]?.let { return it }
+        return byNormalizedName.entries
+            .filter { n.contains(it.key) }
             .maxByOrNull { it.key.length }
             ?.value
     }

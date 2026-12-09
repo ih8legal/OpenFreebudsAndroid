@@ -126,6 +126,10 @@ class ProtocolTest {
         assertEquals(Profiles.freeBudsPro2, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 2"))
         assertEquals(Profiles.freeBudsPro, Profiles.forBluetoothName("HUAWEI FreeBuds Pro"))
         assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 3 (Alice)"))
+        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 4"))
+        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro4"))
+        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("FreeBuds Pro 4"))
+        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("Alice's HUAWEI FreeBuds Pro 4"))
         assertNull(Profiles.forBluetoothName("Some Speaker"))
     }
 }
