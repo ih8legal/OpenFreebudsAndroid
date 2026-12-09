@@ -16,40 +16,23 @@ import androidx.compose.ui.res.stringResource
 import io.github.ih8legal.openfreebuds.R
 import io.github.ih8legal.openfreebuds.data.TileCycle
 import io.github.ih8legal.openfreebuds.device.CancelLevel
-import io.github.ih8legal.openfreebuds.device.Profiles
 import io.github.ih8legal.openfreebuds.tile.AncTileService
 
-private enum class Dialog { DEVICE, PROFILE, CYCLE, LEVEL }
+private enum class Dialog { CYCLE, LEVEL }
 
 @Composable
 fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> Unit) {
     val context = LocalContext.current
     val version by vm.prefsVersion.collectAsState()
-    val paired by vm.paired.collectAsState()
     var dialog by remember { mutableStateOf<Dialog?>(null) }
     var message by remember { mutableStateOf<Int?>(null) }
 
     // Re-read preferences whenever one of them changes.
     @Suppress("UNUSED_VARIABLE") val refresh = version
-    val selected = vm.selectedDevice()
     val cycle = vm.prefs.tileCycle
     val level = vm.prefs.tileCancelLevel
 
     ScreenScaffold(stringResource(R.string.title_settings), onBack, snackbar) {
-        item {
-            SectionCard(stringResource(R.string.settings_device)) {
-                SettingRow(
-                    stringResource(R.string.nav_device),
-                    selected?.name ?: stringResource(R.string.settings_device_auto),
-                ) { dialog = Dialog.DEVICE }
-                if (selected != null) {
-                    SettingRow(
-                        stringResource(R.string.settings_profile),
-                        selected.profile?.title ?: stringResource(R.string.settings_profile_auto),
-                    ) { dialog = Dialog.PROFILE }
-                }
-            }
-        }
         item {
             SectionCard(stringResource(R.string.settings_tile)) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -86,30 +69,6 @@ fun SettingsScreen(vm: AppViewModel, snackbar: SnackbarHostState, onBack: () -> 
     }
 
     when (dialog) {
-        Dialog.DEVICE ->
-            ChoiceDialog(
-                title = stringResource(R.string.nav_device),
-                options =
-                    listOf<Pair<String?, String>>(null to stringResource(R.string.settings_device_auto)) +
-                        paired.map { it.address to it.name },
-                selected = vm.prefs.deviceAddress,
-                onSelect = { vm.chooseDevice(it) },
-                onDismiss = { dialog = null },
-            )
-        Dialog.PROFILE -> {
-            val address = selected?.address
-            if (address != null) {
-                ChoiceDialog(
-                    title = stringResource(R.string.settings_profile),
-                    options =
-                        listOf<Pair<String?, String>>(null to stringResource(R.string.settings_profile_auto)) +
-                            Profiles.all.map { it.id to it.title },
-                    selected = vm.prefs.profileOverride(address),
-                    onSelect = { vm.chooseProfile(address, it) },
-                    onDismiss = { dialog = null },
-                )
-            }
-        }
         Dialog.CYCLE ->
             ChoiceDialog(
                 title = stringResource(R.string.settings_tile_cycle),

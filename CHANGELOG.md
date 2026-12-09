@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Home screen reorganised: device and model profile dropdowns on top with a compact "connected" check mark,
+  then battery, noise cancellation, one "Earbud settings" card and device information at the bottom.
+- Controls stay visible but greyed out while disconnected or when the earbuds do not support them.
+- "Noise control" renamed to "Noise cancellation" (card, tile and gesture option); descriptions added under every setting.
+- Device and model profile moved from App settings to the home screen.
 - Launcher icon rescaled into the adaptive icon safe zone so circle, squircle and other masks no longer crop it, plus a monochrome layer for themed icons.
 - Fixed every connection attempt failing with a BLUETOOTH_SCAN SecurityException on Android 12+.
 - Connection now mirrors the working reference tile app: a socket that connects on the standard serial UUID

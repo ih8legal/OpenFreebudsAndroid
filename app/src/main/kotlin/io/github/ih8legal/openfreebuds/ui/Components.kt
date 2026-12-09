@@ -1,5 +1,16 @@
 package io.github.ih8legal.openfreebuds.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.alpha
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -109,11 +120,15 @@ fun SectionCard(title: String? = null, content: @Composable () -> Unit) {
 private val transparentItem
     @Composable get() = ListItemDefaults.colors(containerColor = Color.Transparent)
 
+/** Greys a block out while it can not be used (disconnected, or not supported by the earbuds). */
+fun Modifier.dimmed(enabled: Boolean): Modifier = if (enabled) this else this.alpha(0.38f)
+
 @Composable
 fun SettingRow(
     title: String,
     summary: String? = null,
     trailing: @Composable (() -> Unit)? = null,
+    enabled: Boolean = true,
     // Keep last: callers pass the click handler as a trailing lambda.
     onClick: (() -> Unit)? = null,
 ) {
@@ -123,11 +138,9 @@ fun SettingRow(
         trailingContent = trailing,
         colors = transparentItem,
         modifier =
-            if (onClick != null) {
-                Modifier.clickable(onClick = onClick)
-            } else {
-                Modifier
-            },
+            Modifier
+                .dimmed(enabled)
+                .then(if (onClick != null) Modifier.clickable(enabled = enabled, onClick = onClick) else Modifier),
     )
 }
 
@@ -138,8 +151,67 @@ fun SwitchRow(title: String, summary: String? = null, checked: Boolean, enabled:
         supportingContent = summary?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null, enabled = enabled) },
         colors = transparentItem,
-        modifier = Modifier.clickable(enabled = enabled) { onChange(!checked) },
+        modifier = Modifier.dimmed(enabled).clickable(enabled = enabled) { onChange(!checked) },
     )
+}
+
+/** Read-only field that opens a dropdown menu of [options] (value to label); [selected] is the current value. */
+@Composable
+fun <T> DropdownField(
+    label: String,
+    summary: String? = null,
+    valueLabel: String,
+    options: List<Pair<T, String>>,
+    selected: T?,
+    enabled: Boolean = true,
+    onSelect: (T) -> Unit,
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+        Box {
+            OutlinedTextField(
+                value = valueLabel,
+                onValueChange = {},
+                readOnly = true,
+                enabled = enabled,
+                singleLine = true,
+                label = { Text(label) },
+                trailingIcon = { Icon(Icons.Default.ArrowDropDown, contentDescription = null) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            // The text field swallows touches; this overlay opens the menu instead.
+            Box(
+                Modifier
+                    .matchParentSize()
+                    .clickable(enabled = enabled, role = Role.DropdownList) { expanded = true },
+            )
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                for ((value, text) in options) {
+                    DropdownMenuItem(
+                        text = { Text(text) },
+                        leadingIcon =
+                            if (value == selected) {
+                                { Icon(Icons.Default.Check, contentDescription = null) }
+                            } else {
+                                null
+                            },
+                        onClick = {
+                            expanded = false
+                            onSelect(value)
+                        },
+                    )
+                }
+            }
+        }
+        if (summary != null) {
+            Text(
+                summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 16.dp, top = 4.dp),
+            )
+        }
+    }
 }
 
 /** Radio-button list in a dialog. */

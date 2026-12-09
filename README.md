@@ -10,13 +10,13 @@ reverse-engineered protocol as the desktop application.
 
 ## Features
 
-- **Quick Settings tile**: tap to cycle noise control, long-press to open the app. Battery of each earbud
+- **Quick Settings tile**: tap to cycle noise cancellation, long-press to open the app. Battery of each earbud
   and the case shows in the tile subtitle. The Bluetooth connection is opened on demand and closed again
   shortly after the shade collapses, so there is no background service or notification.
-- **Noise control**: cancellation, awareness and off, plus levels (comfortable, normal, ultra, dynamic,
+- **Noise cancellation**: cancellation, awareness and off, plus levels (comfortable, normal, ultra, dynamic,
   voice boost) where the model supports them.
 - **Battery** for left, right and case, with charging state.
-- **Gestures**: double tap, triple tap, press and hold, noise control cycle, swipe, power button.
+- **Gestures**: double tap, triple tap, press and hold, noise cancellation cycle, swipe, power button.
 - **Equalizer**: built-in presets, custom presets with per-band sliders, save and discard.
 - **Sound quality preference**, **low latency mode**, **wear detection** (pause when removed).
 - **Dual connect** (multipoint) management.

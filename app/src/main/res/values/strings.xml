@@ -2,12 +2,13 @@
 <resources>
     <string name="app_name">OpenFreebuds</string>
     <string name="app_desc">Control HUAWEI and HONOR earbuds from Android</string>
-    <string name="tile_label">Noise control</string>
+    <string name="tile_label">Noise cancellation</string>
     <string name="tile_unavailable">Unavailable</string>
     <string name="tile_connecting">Connecting…</string>
 
     <!-- Connection status -->
     <string name="status_connecting">Connecting to %1$s…</string>
+    <string name="status_waiting">Looking for your earbuds…</string>
     <string name="status_connected">Connected to %1$s</string>
     <string name="err_permission">Allow access to nearby devices so the app can talk to your earbuds.</string>
     <string name="err_bt_off">Bluetooth is turned off.</string>
@@ -18,7 +19,6 @@
     <string name="err_command">The earbuds did not accept that change.</string>
     <string name="btn_grant">Allow</string>
     <string name="btn_retry">Try again</string>
-    <string name="btn_choose_device">Choose device</string>
     <string name="btn_bluetooth_settings">Bluetooth settings</string>
 
     <!-- Navigation -->
@@ -31,7 +31,9 @@
     <string name="nav_dual_connect">Dual connect</string>
     <string name="nav_dual_connect_summary">Connect to two devices at once</string>
     <string name="nav_voice_language">Voice prompt language</string>
+    <string name="nav_voice_language_summary">Language of the spoken messages from your earbuds</string>
     <string name="nav_info">Device information</string>
+    <string name="nav_info_summary">Model, firmware version and serial numbers</string>
     <string name="nav_settings">App settings</string>
     <string name="nav_about">About and credits</string>
     <string name="nav_device">Device</string>
@@ -43,7 +45,8 @@
     <string name="battery_case">Case</string>
     <string name="battery_overall">Earbuds</string>
     <string name="battery_charging">Charging</string>
-    <string name="section_noise">Noise control</string>
+    <string name="section_noise">Noise cancellation</string>
+    <string name="section_noise_summary">Block out surroundings or let them in.</string>
     <string name="anc_off">Off</string>
     <string name="anc_cancel">Cancellation</string>
     <string name="anc_aware">Awareness</string>
@@ -52,15 +55,20 @@
     <string name="level_ultra">Ultra</string>
     <string name="level_dynamic">Dynamic</string>
     <string name="level_voice_boost">Voice boost</string>
-    <string name="section_features">Features</string>
+    <string name="section_settings">Earbud settings</string>
+    <string name="section_earbuds">Earbuds</string>
+    <string name="field_device_summary">Which paired earbuds to control</string>
+    <string name="field_profile_summary">How the app talks to your model. Change it only if features are missing</string>
     <string name="auto_pause">Pause when removed</string>
     <string name="auto_pause_summary">Pause playback when an earbud leaves your ear</string>
     <string name="low_latency">Low latency mode</string>
     <string name="low_latency_summary">Reduce audio delay for games and video</string>
     <string name="sound_quality">Sound quality preference</string>
+    <string name="sound_quality_summary">Favour a steadier connection or better audio quality</string>
     <string name="sq_connectivity">Connection</string>
     <string name="sq_quality">Sound</string>
     <string name="in_ear">In ear</string>
+    <string name="in_ear_summary">Whether your earbuds are being worn</string>
     <string name="in_ear_yes">Both earbuds are being worn</string>
     <string name="in_ear_no">Not worn</string>
 
@@ -85,7 +93,7 @@
     <string name="tap_action_next">Next track</string>
     <string name="tap_action_prev">Previous track</string>
     <string name="tap_action_assistant">Voice assistant</string>
-    <string name="tap_action_switch_anc">Switch noise control</string>
+    <string name="tap_action_switch_anc">Switch noise cancellation</string>
     <string name="tap_action_answer">Answer or end call</string>
     <string name="tap_action_vol_up">Volume up</string>
     <string name="tap_action_vol_down">Volume down</string>
@@ -160,7 +168,6 @@
 
     <!-- Settings -->
     <string name="title_settings">App settings</string>
-    <string name="settings_device">Earbuds</string>
     <string name="settings_device_auto">Automatic (first supported paired device)</string>
     <string name="settings_profile">Model profile</string>
     <string name="settings_profile_auto">Detect from name</string>
@@ -169,9 +176,9 @@
     <string name="settings_tile_level">Cancellation level on tap</string>
     <string name="settings_tile_level_last">Last used</string>
     <string name="settings_add_tile">Add tile to Quick Settings</string>
-    <string name="settings_add_tile_summary">Tap to cycle noise control without opening the app</string>
+    <string name="settings_add_tile_summary">Tap to switch noise cancellation modes without opening the app</string>
     <string name="settings_tile_added">Tile added</string>
-    <string name="settings_tile_manual">Open Quick Settings, choose edit, and drag “Noise control” in.</string>
+    <string name="settings_tile_manual">Open Quick Settings, choose edit, and drag “Noise cancellation” in.</string>
     <string name="cycle_all">Cancellation, awareness, off</string>
     <string name="cycle_cancel_aware">Cancellation and awareness</string>
     <string name="cycle_cancel_off">Cancellation and off</string>
