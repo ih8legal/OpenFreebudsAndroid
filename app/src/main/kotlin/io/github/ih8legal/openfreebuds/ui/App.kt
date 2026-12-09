@@ -12,7 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 
-enum class Screen { HOME, GESTURES, EQUALIZER, DUAL_CONNECT, INFO, SETTINGS, ABOUT }
+enum class Screen { HOME, GESTURES, EQUALIZER, DUAL_CONNECT, INFO, ABOUT }
 
 @Composable
 fun App(vm: AppViewModel, requestPermission: () -> Unit) {
@@ -28,15 +28,18 @@ fun App(vm: AppViewModel, requestPermission: () -> Unit) {
     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
 
     val back = { screen = Screen.HOME }
+    val prefsVersion by vm.prefsVersion.collectAsState()
+    @Suppress("UNUSED_VARIABLE") val refresh = prefsVersion
     OpenFreebudsTheme {
+      androidx.compose.runtime.CompositionLocalProvider(LocalHeaderStyle provides vm.prefs.headerStyle) {
         when (screen) {
             Screen.HOME -> HomeScreen(vm, connection, state, snackbar, requestPermission) { screen = it }
             Screen.GESTURES -> GesturesScreen(vm, state, snackbar, back)
             Screen.EQUALIZER -> EqualizerScreen(vm, state, snackbar, back)
             Screen.DUAL_CONNECT -> DualConnectScreen(vm, state, snackbar, back)
             Screen.INFO -> InfoScreen(vm, connection, state, snackbar, back)
-            Screen.SETTINGS -> SettingsScreen(vm, snackbar, back)
             Screen.ABOUT -> AboutScreen(snackbar, back)
         }
+      }
     }
 }

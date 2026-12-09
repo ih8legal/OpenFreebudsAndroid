@@ -34,7 +34,9 @@
     <string name="nav_voice_language_summary">Language of the spoken messages from your earbuds</string>
     <string name="nav_info">Device information</string>
     <string name="nav_info_summary">Model, firmware version and serial numbers</string>
-    <string name="nav_settings">App settings</string>
+    <string name="nav_about_summary">Credits, license and source code</string>
+    <string name="expand">Expand</string>
+    <string name="collapse">Collapse</string>
     <string name="nav_about">About and credits</string>
     <string name="nav_device">Device</string>
 
@@ -167,7 +169,6 @@
     <string name="delete">Delete</string>
 
     <!-- Settings -->
-    <string name="title_settings">App settings</string>
     <string name="settings_device_auto">Automatic (first supported paired device)</string>
     <string name="settings_profile">Model profile</string>
     <string name="settings_profile_auto">Detect from name</string>
@@ -183,6 +184,12 @@
     <string name="cycle_cancel_aware">Cancellation and awareness</string>
     <string name="cycle_cancel_off">Cancellation and off</string>
     <string name="cycle_aware_off">Awareness and off</string>
+
+    <string name="section_interface">Interface (temporary)</string>
+    <string name="header_style">App header</string>
+    <string name="header_fixed">Fixed bar</string>
+    <string name="header_scrolling">Title scrolls away</string>
+    <string name="header_large">Large and static</string>
 
     <!-- About -->
     <string name="title_about">About</string>

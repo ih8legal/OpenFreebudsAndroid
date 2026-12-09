@@ -1,5 +1,12 @@
 package io.github.ih8legal.openfreebuds.ui
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.staticCompositionLocalOf
+import io.github.ih8legal.openfreebuds.data.HeaderStyle
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -54,7 +61,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.openfreebuds.R
 
-/** Large collapsing top bar + scrolling list, the layout every screen shares. */
+/** App header behaviour for every screen; provided by [App] from the preferences. */
+val LocalHeaderStyle = staticCompositionLocalOf { HeaderStyle.FIXED }
+
+@Composable
+private fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) {
+        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
+    }
+}
+
+/**
+ * Header plus scrolling list shared by every screen. The header never collapses or resizes while scrolling:
+ * it is either a fixed bar, a large static bar, or plain text that scrolls away with the content.
+ * Passing [onRefresh] enables pull to refresh.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenScaffold(
@@ -62,55 +83,97 @@ fun ScreenScaffold(
     onBack: (() -> Unit)?,
     snackbar: SnackbarHostState,
     actions: @Composable () -> Unit = {},
+    onRefresh: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val style = LocalHeaderStyle.current
+    val barColors =
+        TopAppBarDefaults.topAppBarColors(
+            containerColor = MaterialTheme.colorScheme.background,
+            scrolledContainerColor = MaterialTheme.colorScheme.background,
+        )
+    val navigation: @Composable () -> Unit = { if (onBack != null) BackButton(onBack) }
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
-            LargeTopAppBar(
-                title = { Text(title) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.back))
-                        }
-                    }
-                },
-                actions = { actions() },
-                scrollBehavior = scrollBehavior,
-            )
+            when (style) {
+                HeaderStyle.FIXED ->
+                    TopAppBar(
+                        title = { Text(title) },
+                        navigationIcon = navigation,
+                        actions = { actions() },
+                        colors = barColors,
+                    )
+                HeaderStyle.LARGE_STATIC ->
+                    LargeTopAppBar(
+                        title = { Text(title) },
+                        navigationIcon = navigation,
+                        actions = { actions() },
+                        colors = barColors,
+                        scrollBehavior = null,
+                    )
+                HeaderStyle.SCROLLING -> Unit
+            }
         },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
-        LazyColumn(
-            contentPadding =
-                PaddingValues(
-                    start = 16.dp,
-                    end = 16.dp,
-                    top = padding.calculateTopPadding() + 8.dp,
-                    bottom = padding.calculateBottomPadding() + 24.dp,
-                ),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+        val list: @Composable (Modifier) -> Unit = { modifier ->
+            LazyColumn(
+                modifier = modifier,
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                if (style == HeaderStyle.SCROLLING) {
+                    item {
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            navigation()
+                            Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                            actions()
+                        }
+                    }
+                }
+                content()
+            }
+        }
+        val boxModifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())
+        if (onRefresh != null) {
+            var pulled by remember { mutableStateOf(false) }
+            LaunchedEffect(pulled) {
+                if (pulled) {
+                    delay(1200)
+                    pulled = false
+                }
+            }
+            PullToRefreshBox(
+                isRefreshing = pulled,
+                onRefresh = {
+                    pulled = true
+                    onRefresh()
+                },
+                modifier = boxModifier,
+            ) { list(Modifier.fillMaxSize()) }
+        } else {
+            Box(boxModifier) { list(Modifier.fillMaxSize()) }
+        }
     }
 }
 
 @Composable
-fun SectionCard(title: String? = null, content: @Composable () -> Unit) {
+fun SectionCard(title: String? = null, headerActions: (@Composable () -> Unit)? = null, content: @Composable () -> Unit) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
     ) {
         Column(Modifier.padding(vertical = 8.dp)) {
             if (title != null) {
-                Text(
-                    title,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        title,
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.weight(1f).padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+                    )
+                    headerActions?.invoke()
+                }
             }
             content()
         }

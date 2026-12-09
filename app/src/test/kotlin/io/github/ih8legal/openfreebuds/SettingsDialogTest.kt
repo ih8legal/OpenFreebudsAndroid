@@ -1,13 +1,11 @@
 package io.github.ih8legal.openfreebuds
 
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.remember
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import io.github.ih8legal.openfreebuds.ui.AppViewModel
-import io.github.ih8legal.openfreebuds.ui.SettingsScreen
+import io.github.ih8legal.openfreebuds.ui.TileSettingsCard
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -26,7 +24,7 @@ class SettingsDialogTest {
 
     private fun showSettings() {
         val app = RuntimeEnvironment.getApplication()
-        rule.setContent { SettingsScreen(AppViewModel(app), remember { SnackbarHostState() }) {} }
+        rule.setContent { TileSettingsCard(AppViewModel(app)) {} }
         rule.waitForIdle()
     }
 

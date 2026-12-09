@@ -12,6 +12,9 @@ enum class TileCycle(val modes: List<Int>) {
     AWARE_OFF(listOf(AncMode.AWARE, AncMode.OFF)),
 }
 
+/** How the top app bar behaves. Temporary option while the layout is being decided. */
+enum class HeaderStyle { FIXED, SCROLLING, LARGE_STATIC }
+
 class AppPrefs(context: Context) {
     private val prefs: SharedPreferences = context.getSharedPreferences("openfreebuds", Context.MODE_PRIVATE)
 
@@ -29,6 +32,10 @@ class AppPrefs(context: Context) {
         get() = prefs.getInt(KEY_LEVEL, -1).takeIf { it >= 0 }
         set(value) = prefs.edit().putInt(KEY_LEVEL, value ?: -1).apply()
 
+    var headerStyle: HeaderStyle
+        get() = HeaderStyle.entries.firstOrNull { it.name == prefs.getString(KEY_HEADER, null) } ?: HeaderStyle.FIXED
+        set(value) = prefs.edit().putString(KEY_HEADER, value.name).apply()
+
     fun profileOverride(address: String): String? = prefs.getString("$KEY_PROFILE$address", null)
 
     fun setProfileOverride(address: String, profileId: String?) {
@@ -40,5 +47,6 @@ class AppPrefs(context: Context) {
         const val KEY_CYCLE = "tile_cycle"
         const val KEY_LEVEL = "tile_cancel_level"
         const val KEY_PROFILE = "profile_"
+        const val KEY_HEADER = "header_style"
     }
 }

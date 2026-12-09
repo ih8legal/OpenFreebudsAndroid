@@ -11,7 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
@@ -32,6 +33,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.animation.animateContentSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -69,42 +74,31 @@ fun HomeScreen(
     requestPermission: () -> Unit,
     navigate: (Screen) -> Unit,
 ) {
-    var menu by remember { mutableStateOf(false) }
     var languageDialog by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(true) }
+    val context = LocalContext.current
     val ready = connection is ConnectionState.Ready
     val paired by vm.paired.collectAsState()
     val version by vm.prefsVersion.collectAsState()
+    val scope = rememberCoroutineScope()
 
     // Re-read preferences whenever one of them changes.
     @Suppress("UNUSED_VARIABLE") val refresh = version
     val selected = vm.selectedDevice()
 
+    // Minimise the earbuds card once connected; open it again whenever the connection is not usable.
+    LaunchedEffect(ready) { expanded = !ready }
+
     ScreenScaffold(
         title = stringResource(R.string.app_name),
         onBack = null,
         snackbar = snackbar,
-        actions = {
-            IconButton(onClick = { vm.retry() }) {
-                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.btn_retry))
-            }
-            IconButton(onClick = { menu = true }) {
-                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.more))
-            }
-            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.nav_settings)) },
-                    onClick = { menu = false; navigate(Screen.SETTINGS) },
-                )
-                DropdownMenuItem(
-                    text = { Text(stringResource(R.string.nav_about)) },
-                    onClick = { menu = false; navigate(Screen.ABOUT) },
-                )
-            }
-        },
+        onRefresh = { vm.retry() },
     ) {
-        item { EarbudsCard(vm, connection, selected, paired, requestPermission) }
+        item { EarbudsCard(vm, connection, selected, paired, expanded, { expanded = !expanded }, requestPermission) }
         item { BatteryCard(state.battery, ready) }
         item { NoiseCard(state.anc, ready, vm) }
+        item { TileSettingsCard(vm) { message -> scope.launch { snackbar.showSnackbar(context.getString(message)) } } }
         item {
             SectionCard(stringResource(R.string.section_settings)) {
                 val autoPause = state.autoPause
@@ -195,6 +189,15 @@ fun HomeScreen(
                 ) { navigate(Screen.INFO) }
             }
         }
+        item {
+            SectionCard {
+                SettingRow(
+                    stringResource(R.string.nav_about),
+                    stringResource(R.string.nav_about_summary),
+                ) { navigate(Screen.ABOUT) }
+            }
+        }
+        item { InterfaceCard(vm) }
     }
 
     if (languageDialog) {
@@ -215,11 +218,30 @@ private fun EarbudsCard(
     connection: ConnectionState,
     selected: PairedDevice?,
     paired: List<PairedDevice>,
+    expanded: Boolean,
+    onToggle: () -> Unit,
     requestPermission: () -> Unit,
 ) {
     val auto = stringResource(R.string.settings_device_auto)
     val profileAuto = stringResource(R.string.settings_profile_auto)
-    SectionCard(stringResource(R.string.section_earbuds)) {
+    val ready = connection is ConnectionState.Ready
+    SectionCard(
+        stringResource(R.string.section_earbuds),
+        headerActions = {
+            IconButton(onClick = { vm.retry() }) {
+                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.btn_retry))
+            }
+            if (ready) {
+                IconButton(onClick = onToggle) {
+                    Icon(
+                        if (expanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
+                        contentDescription = stringResource(if (expanded) R.string.collapse else R.string.expand),
+                    )
+                }
+            }
+        },
+    ) {
+      if (expanded || !ready) {
         DropdownField(
             label = stringResource(R.string.nav_device),
             summary = stringResource(R.string.field_device_summary),
@@ -237,6 +259,7 @@ private fun EarbudsCard(
             selected = address?.let { vm.prefs.profileOverride(it) },
             enabled = address != null,
         ) { if (address != null) vm.chooseProfile(address, it) }
+      }
 
         Column(Modifier.fillMaxWidth().animateContentSize().padding(horizontal = 16.dp, vertical = 8.dp)) {
             ConnectionStatus(connection, vm, requestPermission)

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Removed the 3-dot menu and the separate App settings screen: Quick Settings tile options are now a card
+  under Noise cancellation, and credits are a card at the bottom that opens the About screen.
+- The Earbuds card minimises to a connected check mark once connected, with an expand button.
+- Refresh: pull down to refresh, plus a refresh button on the Earbuds card.
+- The app header no longer collapses while scrolling. A temporary "Interface" card at the bottom switches between
+  a fixed bar, a title that scrolls away, and a large static bar.
 - Home screen reorganised: device and model profile dropdowns on top with a compact "connected" check mark,
   then battery, noise cancellation, one "Earbud settings" card and device information at the bottom.
 - Controls stay visible but greyed out while disconnected or when the earbuds do not support them.
