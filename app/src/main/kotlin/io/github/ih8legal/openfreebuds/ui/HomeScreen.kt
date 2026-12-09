@@ -220,6 +220,15 @@ private fun StatusCard(
                             Reason.LOST -> stringResource(R.string.err_lost)
                         }
                     Text(message, style = MaterialTheme.typography.bodyLarge)
+                    if (connection.reason == Reason.CONNECT_FAILED && !connection.detail.isNullOrBlank()) {
+                        androidx.compose.foundation.text.selection.SelectionContainer {
+                            Text(
+                                connection.detail,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                            )
+                        }
+                    }
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         when (connection.reason) {
                             Reason.NO_PERMISSION ->

@@ -8,6 +8,7 @@ import android.util.Log
 import io.github.ih8legal.openfreebuds.protocol.FrameParser
 import io.github.ih8legal.openfreebuds.protocol.HuaweiPacket
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -65,18 +66,35 @@ class RfcommLink(private val socket: BluetoothSocket) {
         private const val TAG = "OfbRfcomm"
         private val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
 
+        /** Short ids of standard Bluetooth profiles (audio, headset, phonebook...) that are never the Huawei channel. */
+        private fun isStandardProfile(uuid: UUID): Boolean {
+            val text = uuid.toString().lowercase()
+            if (!text.endsWith("-0000-1000-8000-00805f9b34fb")) return false
+            val short = text.substring(0, 8).toLongOrNull(16) ?: return false
+            return short in 0x1100..0x12FF && short != 0x1101L
+        }
+
         /**
-         * Candidate ways to reach the Huawei channel, most standard first. The caller verifies each
-         * connection with a protocol handshake before accepting it.
+         * Candidate ways to reach the Huawei channel, most standard first: the standard serial UUID,
+         * any vendor specific service UUID the device advertises, then raw RFCOMM channels.
+         * The caller verifies each connection with a protocol handshake before accepting it.
          */
         @SuppressLint("MissingPermission")
-        fun strategies(device: BluetoothDevice, channel: Int): List<Pair<String, () -> BluetoothSocket>> {
+        fun strategies(
+            device: BluetoothDevice,
+            channel: Int,
+            advertised: List<UUID>,
+        ): List<Pair<String, () -> BluetoothSocket>> {
             val list = ArrayList<Pair<String, () -> BluetoothSocket>>()
             list += "spp-uuid" to { device.createRfcommSocketToServiceRecord(SPP_UUID) }
             list += "spp-uuid-insecure" to { device.createInsecureRfcommSocketToServiceRecord(SPP_UUID) }
-            for (ch in listOf(channel, 1, 16).distinct()) {
-                list += "channel-$ch" to { reflectSocket(device, "createRfcommSocket", ch) }
+            for (uuid in advertised.filter { it != SPP_UUID && !isStandardProfile(it) }) {
+                list += "uuid-$uuid-insecure" to { device.createInsecureRfcommSocketToServiceRecord(uuid) }
+                list += "uuid-$uuid" to { device.createRfcommSocketToServiceRecord(uuid) }
+            }
+            for (ch in (listOf(channel, 1, 16) + (1..30)).distinct()) {
                 list += "channel-$ch-insecure" to { reflectSocket(device, "createInsecureRfcommSocket", ch) }
+                list += "channel-$ch" to { reflectSocket(device, "createRfcommSocket", ch) }
             }
             return list
         }
@@ -85,8 +103,8 @@ class RfcommLink(private val socket: BluetoothSocket) {
             device.javaClass.getMethod(method, Int::class.javaPrimitiveType).invoke(device, channel) as BluetoothSocket
 
         /**
-         * Connect using the first strategy for which [handshake] succeeds. Returns the open link.
-         * Throws [IOException] if none work.
+         * Connect using the first strategy for which a protocol handshake succeeds. Returns the open link.
+         * Throws [IOException] carrying a per-attempt report if none work.
          */
         @SuppressLint("MissingPermission")
         suspend fun connect(
@@ -97,31 +115,54 @@ class RfcommLink(private val socket: BluetoothSocket) {
             scope: CoroutineScope,
             makeSession: (RfcommLink) -> HuaweiSession,
         ): Pair<RfcommLink, HuaweiSession> {
-            var last: Exception? = null
+            val report = ArrayList<String>()
+            val advertised =
+                try {
+                    device.uuids?.map { it.uuid }.orEmpty()
+                } catch (e: Exception) {
+                    emptyList()
+                }
+            report += "bond=${device.bondState} uuids=${advertised.joinToString(",") { it.toString().substring(0, 8) }}"
             if (delayMs > 0) delay(delayMs)
-            for ((name, factory) in strategies(device, channel)) {
+            var failures = 0
+            for ((name, factory) in strategies(device, channel, advertised)) {
                 var link: RfcommLink? = null
+                var watchdog: Job? = null
                 try {
                     val socket =
                         withContext(Dispatchers.IO) {
                             adapter?.cancelDiscovery()
-                            factory().also { it.connect() }
+                            val created = factory()
+                            // connect() can block for a long time on a wrong service; closing the socket aborts it.
+                            watchdog = scope.launch { delay(CONNECT_TIMEOUT_MS); try { created.close() } catch (_: IOException) {} }
+                            try {
+                                created.connect()
+                            } finally {
+                                watchdog?.cancel()
+                            }
+                            created
                         }
                     link = RfcommLink(socket)
                     val session = makeSession(link)
                     link.startReading(scope, onPacket = session::receive, onClosed = { session.close() })
-                    // Handshake: the device must answer a basic info request on this channel.
-                    session.send(HuaweiPacket.read(Cmd.BATTERY_READ, 1, 2, 3), 3000)
-                        ?.let { session.receive(it) }
+                    // Handshake: the device must answer a basic request on this channel.
+                    val reply = session.send(HuaweiPacket.read(Cmd.BATTERY_READ, 1, 2, 3), 3000)
+                    reply?.let { session.receive(it) }
                     Log.i(TAG, "connected via $name")
                     return link to session
                 } catch (e: Exception) {
                     Log.d(TAG, "strategy $name failed: ${e.message}")
-                    last = e
+                    failures++
+                    // Keep the report short: only attempts that got past socket creation are interesting.
+                    if (report.size < 14) report += "$name: ${e.javaClass.simpleName} ${e.message?.take(60)}"
                     link?.close()
+                } finally {
+                    watchdog?.cancel()
                 }
             }
-            throw IOException("Could not open the Huawei channel", last)
+            throw IOException(report.joinToString("\n"))
         }
+
+        private const val CONNECT_TIMEOUT_MS = 8000L
     }
 }
