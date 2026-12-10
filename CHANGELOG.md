@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Connecting now gives up after about 20 seconds instead of cycling through every channel for minutes, so the
+  Quick Settings tile no longer spins for ever; a failed tile reads "Tap to retry" and retries when tapped.
+- Pull to refresh removed; the refresh button is hidden while the Earbuds card is minimised.
+- In-ear status shows as unknown until the earbuds report a change (they only send it on change), instead of
+  claiming "Not worn". Device information lists unrecognised messages from the earbuds to help add support.
 - Removed the 3-dot menu and the separate App settings screen: Quick Settings tile options are now a card
   under Noise cancellation, and credits are a card at the bottom that opens the About screen.
 - The Earbuds card minimises to a connected check mark once connected, with an expand button.

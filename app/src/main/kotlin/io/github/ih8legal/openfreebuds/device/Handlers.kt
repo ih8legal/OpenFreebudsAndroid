@@ -507,7 +507,8 @@ class InEarHandler : Handler("tws_in_ear") {
     override val commands = setOf(Cmd.IN_EAR_EVENT, Cmd.IN_EAR_EVENT_2)
 
     override suspend fun onInit() {
-        update { it.copy(inEar = false) }
+        // The earbuds only push this on change, so it stays unknown until an earbud is moved.
+        update { it.copy(inEar = null) }
     }
 
     override suspend fun onPackage(packet: HuaweiPacket) {

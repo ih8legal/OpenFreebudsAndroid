@@ -4,6 +4,7 @@
     <string name="app_desc">Control HUAWEI and HONOR earbuds from Android</string>
     <string name="tile_label">Noise cancellation</string>
     <string name="tile_unavailable">Unavailable</string>
+    <string name="tile_retry">Tap to retry</string>
     <string name="tile_connecting">Connecting…</string>
 
     <!-- Connection status -->
@@ -70,7 +71,7 @@
     <string name="sq_connectivity">Connection</string>
     <string name="sq_quality">Sound</string>
     <string name="in_ear">In ear</string>
-    <string name="in_ear_summary">Whether your earbuds are being worn</string>
+    <string name="in_ear_summary">Updates when you put an earbud in or take it out</string>
     <string name="in_ear_yes">Both earbuds are being worn</string>
     <string name="in_ear_no">Not worn</string>
 
@@ -159,6 +160,9 @@
     <string name="info_serial_left">Left serial number</string>
     <string name="info_serial_right">Right serial number</string>
     <string name="info_profile">Profile</string>
+    <string name="info_unrecognised">Unrecognised messages</string>
+    <string name="info_unrecognised_summary">Messages from the earbuds this app does not understand yet. Put an earbud in and out, then share what appears here to help add support.</string>
+    <string name="info_unrecognised_none">None received yet.</string>
     <string name="info_address">Bluetooth address</string>
 
     <!-- Voice language -->

@@ -141,7 +141,14 @@ class ConnectionManager(context: Context) {
                     HuaweiSession(scope, profile) { bytes -> l.write(bytes) }
                 }
             link = newLink
-            session.start()
+            try {
+                // The socket is up; give the earbuds a bounded time to answer, then fail instead of spinning.
+                kotlinx.coroutines.withTimeout(START_TIMEOUT_MS) { session.start() }
+            } catch (e: kotlinx.coroutines.TimeoutCancellationException) {
+                newLink.close()
+                link = null
+                throw java.io.IOException("Connected, but the earbuds did not answer within ${START_TIMEOUT_MS / 1000}s")
+            }
             // Watch for the link dying underneath us.
             scope.launch {
                 while (!newLink.closed) delay(500)
@@ -165,6 +172,7 @@ class ConnectionManager(context: Context) {
 
     companion object {
         private const val TAG = "OfbConnection"
+        private const val START_TIMEOUT_MS = 25_000L
 
         @Volatile
         private var instance: ConnectionManager? = null

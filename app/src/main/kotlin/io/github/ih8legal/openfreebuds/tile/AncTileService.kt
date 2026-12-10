@@ -66,6 +66,11 @@ class AncTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
+        val current = manager.state.value
+        if (current is ConnectionState.Failed || current is ConnectionState.Idle) {
+            manager.reconnect()
+            return
+        }
         scope.launch {
             val session = manager.awaitSession() ?: return@launch
             val anc = session.state.value.anc ?: return@launch
@@ -111,7 +116,8 @@ class AncTileService : TileService() {
 
     private fun renderConnecting() = renderPlain(getString(R.string.tile_connecting), Tile.STATE_INACTIVE)
 
-    private fun renderUnavailable() = renderPlain(getString(R.string.tile_unavailable), Tile.STATE_UNAVAILABLE)
+    // Inactive rather than unavailable, so the tile still receives a tap to try again.
+    private fun renderUnavailable() = renderPlain(getString(R.string.tile_retry), Tile.STATE_INACTIVE)
 
     private fun renderPlain(subtitle: String, state: Int) {
         val tile = qsTile ?: return

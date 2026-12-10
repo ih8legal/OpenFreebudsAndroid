@@ -1,5 +1,6 @@
 package io.github.ih8legal.openfreebuds.device
 
+import android.os.SystemClock
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -125,7 +126,13 @@ class RfcommLink(private val socket: BluetoothSocket) {
             report += "bond=${device.bondState} uuids=${advertised.joinToString(",") { it.toString().substring(0, 8) }}"
             if (delayMs > 0) delay(delayMs)
             var failures = 0
+            val started = SystemClock.elapsedRealtime()
             for ((name, factory) in strategies(device, channel, advertised)) {
+                // Never keep the tile (or the app) spinning for ever: stop trying after a fixed budget.
+                if (SystemClock.elapsedRealtime() - started > CONNECT_BUDGET_MS) {
+                    report += "gave up after ${CONNECT_BUDGET_MS / 1000}s ($failures attempts)"
+                    break
+                }
                 var link: RfcommLink? = null
                 var watchdog: Job? = null
                 try {
@@ -138,7 +145,7 @@ class RfcommLink(private val socket: BluetoothSocket) {
                             }
                             val created = factory()
                             // connect() can block for a long time on a wrong service; closing the socket aborts it.
-                            watchdog = scope.launch { delay(CONNECT_TIMEOUT_MS); try { created.close() } catch (_: IOException) {} }
+                            watchdog = scope.launch { delay(if (name in TRUSTED) CONNECT_TIMEOUT_MS else SCAN_TIMEOUT_MS); try { created.close() } catch (_: IOException) {} }
                             try {
                                 created.connect()
                             } finally {
@@ -172,6 +179,8 @@ class RfcommLink(private val socket: BluetoothSocket) {
         }
 
         private const val CONNECT_TIMEOUT_MS = 8000L
+        private const val SCAN_TIMEOUT_MS = 3000L
+        private const val CONNECT_BUDGET_MS = 20_000L
         private val TRUSTED = setOf("spp-uuid", "spp-uuid-insecure", "channel-1", "channel-1-insecure")
     }
 }

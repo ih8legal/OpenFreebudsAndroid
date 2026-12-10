@@ -93,7 +93,6 @@ fun HomeScreen(
         title = stringResource(R.string.app_name),
         onBack = null,
         snackbar = snackbar,
-        onRefresh = { vm.retry() },
     ) {
         item { EarbudsCard(vm, connection, selected, paired, expanded, { expanded = !expanded }, requestPermission) }
         item { BatteryCard(state.battery, ready) }
@@ -153,7 +152,7 @@ fun HomeScreen(
                         true -> stringResource(R.string.in_ear_yes)
                         false -> stringResource(R.string.in_ear_no)
                     },
-                    enabled = ready && inEar != null,
+                    enabled = ready,
                 )
 
                 HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -228,8 +227,11 @@ private fun EarbudsCard(
     SectionCard(
         stringResource(R.string.section_earbuds),
         headerActions = {
-            IconButton(onClick = { vm.retry() }) {
-                Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.btn_retry))
+            // Only offered while the card is open (or not connected); hidden when minimised.
+            if (expanded || !ready) {
+                IconButton(onClick = { vm.retry() }) {
+                    Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.btn_retry))
+                }
             }
             if (ready) {
                 IconButton(onClick = onToggle) {

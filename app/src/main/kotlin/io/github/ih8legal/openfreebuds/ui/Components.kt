@@ -2,11 +2,8 @@ package io.github.ih8legal.openfreebuds.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.staticCompositionLocalOf
 import io.github.ih8legal.openfreebuds.data.HeaderStyle
-import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -74,7 +71,6 @@ private fun BackButton(onBack: () -> Unit) {
 /**
  * Header plus scrolling list shared by every screen. The header never collapses or resizes while scrolling:
  * it is either a fixed bar, a large static bar, or plain text that scrolls away with the content.
- * Passing [onRefresh] enables pull to refresh.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -83,7 +79,6 @@ fun ScreenScaffold(
     onBack: (() -> Unit)?,
     snackbar: SnackbarHostState,
     actions: @Composable () -> Unit = {},
-    onRefresh: (() -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val style = LocalHeaderStyle.current
@@ -134,26 +129,7 @@ fun ScreenScaffold(
                 content()
             }
         }
-        val boxModifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())
-        if (onRefresh != null) {
-            var pulled by remember { mutableStateOf(false) }
-            LaunchedEffect(pulled) {
-                if (pulled) {
-                    delay(1200)
-                    pulled = false
-                }
-            }
-            PullToRefreshBox(
-                isRefreshing = pulled,
-                onRefresh = {
-                    pulled = true
-                    onRefresh()
-                },
-                modifier = boxModifier,
-            ) { list(Modifier.fillMaxSize()) }
-        } else {
-            Box(boxModifier) { list(Modifier.fillMaxSize()) }
-        }
+        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) { list(Modifier.fillMaxSize()) }
     }
 }
 
