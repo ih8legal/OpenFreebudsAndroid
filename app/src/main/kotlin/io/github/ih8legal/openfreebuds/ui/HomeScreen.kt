@@ -306,6 +306,7 @@ private fun ConnectionStatus(
                         Reason.BLUETOOTH_OFF -> stringResource(R.string.err_bt_off)
                         Reason.NO_DEVICE -> stringResource(R.string.err_no_device)
                         Reason.UNSUPPORTED_DEVICE -> stringResource(R.string.err_unsupported, connection.detail.orEmpty())
+                        Reason.NOT_CONNECTED -> stringResource(R.string.err_not_connected)
                         Reason.CONNECT_FAILED -> stringResource(R.string.err_connect)
                         Reason.LOST -> stringResource(R.string.err_lost)
                     }
@@ -330,6 +331,12 @@ private fun ConnectionStatus(
                             TextButton(onClick = { vm.retry() }) { Text(stringResource(R.string.btn_retry)) }
                         }
                         // The model dropdown above is the way out here.
+                        Reason.NOT_CONNECTED -> {
+                            FilledTonalButton(onClick = {
+                                context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                            }) { Text(stringResource(R.string.btn_bluetooth_settings)) }
+                            TextButton(onClick = { vm.retry(force = true) }) { Text(stringResource(R.string.btn_try_anyway)) }
+                        }
                         Reason.UNSUPPORTED_DEVICE -> Unit
                         else -> FilledTonalButton(onClick = { vm.retry() }) { Text(stringResource(R.string.btn_retry)) }
                     }

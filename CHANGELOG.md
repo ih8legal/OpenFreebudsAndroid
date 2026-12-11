@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- The app no longer goes looking for earbuds that are not connected to the phone. It asks Android whether the
+  selected earbuds are connected and listens for connect/disconnect events instead of polling: it connects when
+  they show up and stops when they leave. The Quick Settings tile is greyed out as "Not connected" meanwhile.
+- A failed connection is not retried every time the shade or the app is opened (60 second cooldown); an explicit
+  retry always works, and "Try anyway" skips the connected check.
 - Connecting now gives up after about 20 seconds instead of cycling through every channel for minutes, so the
   Quick Settings tile no longer spins for ever; a failed tile reads "Tap to retry" and retries when tapped.
 - Pull to refresh removed; the refresh button is hidden while the Earbuds card is minimised.

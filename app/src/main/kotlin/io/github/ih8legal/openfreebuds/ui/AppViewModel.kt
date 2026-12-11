@@ -65,8 +65,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    fun retry() {
-        manager.reconnect()
+    fun retry(force: Boolean = false) {
+        manager.reconnect(force)
         refreshPaired()
     }
 

@@ -1,5 +1,6 @@
 package io.github.ih8legal.openfreebuds.tile
 
+import io.github.ih8legal.openfreebuds.device.Reason
 import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -48,7 +49,14 @@ class AncTileService : TileService() {
                     when (connection) {
                         is ConnectionState.Ready -> connection.session.state.collectLatest { render(it) }
                         is ConnectionState.Connecting, ConnectionState.Idle -> renderConnecting()
-                        is ConnectionState.Failed -> renderUnavailable()
+                        is ConnectionState.Failed ->
+                            when (connection.reason) {
+                                // Retryable: the tile stays tappable.
+                                Reason.CONNECT_FAILED, Reason.LOST -> renderUnavailable()
+                                Reason.NOT_CONNECTED -> renderPlain(getString(R.string.tile_not_connected), Tile.STATE_UNAVAILABLE)
+                                Reason.BLUETOOTH_OFF -> renderPlain(getString(R.string.tile_bt_off), Tile.STATE_UNAVAILABLE)
+                                else -> renderPlain(getString(R.string.tile_unavailable), Tile.STATE_UNAVAILABLE)
+                            }
                     }
                 }
             }

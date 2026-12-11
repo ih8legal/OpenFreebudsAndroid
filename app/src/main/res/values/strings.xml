@@ -4,6 +4,8 @@
     <string name="app_desc">Control HUAWEI and HONOR earbuds from Android</string>
     <string name="tile_label">Noise cancellation</string>
     <string name="tile_unavailable">Unavailable</string>
+    <string name="tile_not_connected">Not connected</string>
+    <string name="tile_bt_off">Bluetooth off</string>
     <string name="tile_retry">Tap to retry</string>
     <string name="tile_connecting">Connecting…</string>
 
@@ -16,6 +18,8 @@
     <string name="err_no_device">No supported earbuds are paired. Pair them in the system Bluetooth settings first, or choose a device manually.</string>
     <string name="err_unsupported">%1$s is not a known model. Pick the closest profile to try it anyway.</string>
     <string name="err_connect">Could not connect. Make sure the earbuds are on, in range and connected to this phone.</string>
+    <string name="err_not_connected">Your earbuds are not connected to this phone. They will connect here automatically when you take them out of the case.</string>
+    <string name="btn_try_anyway">Try anyway</string>
     <string name="err_lost">The connection was lost.</string>
     <string name="err_command">The earbuds did not accept that change.</string>
     <string name="btn_grant">Allow</string>
