@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In-ear: the FreeBuds Pro 4 sends four values, the right earbud is the third one; both earbuds are now read
+  correctly. The last known state is kept across reconnects (and the earbuds are asked for it on connect).
 - Header finalised: the title is a plain heading that scrolls away with the content; the temporary header
   options card and the fixed/large bar variants are gone.
 - In ear now tracks and shows each earbud separately ("Left: in ear · Right: out") and the raw in-ear messages

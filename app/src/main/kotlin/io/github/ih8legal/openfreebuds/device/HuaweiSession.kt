@@ -50,6 +50,10 @@ class HuaweiSession(
     /** Most recent packets no handler understood, newest last; shown in Device information for diagnosis. */
     val unhandled: StateFlow<List<String>> = mutableUnhandled.asStateFlow()
 
+    /** Bluetooth address of the device this session talks to; used to remember per device state. */
+    @Volatile
+    var deviceAddress: String? = null
+
     /** Add a line to the diagnostics list shown in Device information. */
     fun recordMessage(line: String) {
         mutableUnhandled.update { (it + line).takeLast(40) }

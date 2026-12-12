@@ -502,34 +502,72 @@ class SoundQualityHandler : Handler("config_sound_quality") {
     }
 }
 
-/** In-ear detection state, pushed by the device when it changes. Tracks each earbud separately. */
+/** Last known wear state per device address, so a reconnect does not forget it (the earbuds only push changes). */
+object InEarCache {
+    private val states = java.util.concurrent.ConcurrentHashMap<String, Pair<Int?, Int?>>()
+
+    fun get(address: String?): Pair<Int?, Int?>? = address?.let { states[it] }
+
+    fun put(address: String?, left: Int?, right: Int?) {
+        if (address != null) states[address] = left to right
+    }
+
+    fun clear(address: String) {
+        states.remove(address)
+    }
+}
+
+/**
+ * In-ear detection, pushed by the device when it changes. Tracks each earbud separately.
+ *
+ * Newer models (seen on the FreeBuds Pro 4) send four values where the first is the left earbud and the
+ * third the right one; older models send just two (left, right). 1 means in ear.
+ */
 class InEarHandler : Handler("tws_in_ear") {
     override val commands = setOf(Cmd.IN_EAR_EVENT, Cmd.IN_EAR_EVENT_2)
 
+    // Not every model answers a read: do not hold up the other handlers waiting for it.
+    override val initTimeoutMs = 1500L
+    override val initAttempts = 1
+
     override suspend fun onInit() {
-        // The earbuds only push this on change, so it stays unknown until an earbud is moved.
-        update { it.copy(inEar = null, earLeft = null, earRight = null) }
+        // Start from what we knew before this connection, if anything: the earbuds only push changes.
+        InEarCache.get(session.deviceAddress)?.let { (left, right) -> publish(left, right) }
+        // Ask for the current state; models that do not support it simply stay silent.
+        try {
+            session.send(HuaweiPacket.read(Cmd.IN_EAR_EVENT_2, 1, 2, 3, 4))?.let { apply(it) }
+        } catch (_: ProtocolTimeoutException) {
+        }
     }
 
     override suspend fun onPackage(packet: HuaweiPacket) {
         // Keep the raw message so what the earbuds really send can be inspected in Device information.
         session.recordMessage("in-ear $packet")
+        apply(packet)
+    }
+
+    private fun apply(packet: HuaweiPacket) {
         if (packet.command == Cmd.IN_EAR_EVENT_2) {
+            val modern = packet.params.containsKey(3)
             val first = packet.find(1)
-            val second = packet.find(2)
-            // Either parameter may arrive on its own; keep the other ear's last known value.
-            update { state ->
-                val left = if (first.size == 1) first[0].toInt() else state.earLeft
-                val right = if (second.size == 1) second[0].toInt() else state.earRight
-                state.copy(earLeft = left, earRight = right, inEar = left == 1 && right == 1)
-            }
+            val second = packet.find(if (modern) 3 else 2)
+            // Either value may arrive on its own; keep the other earbud's last known value.
+            val current = session.state.value
+            val left = if (first.size == 1) first[0].toInt() else current.earLeft
+            val right = if (second.size == 1) second[0].toInt() else current.earRight
+            publish(left, right)
             return
         }
         val value = packet.find(8, 9)
         if (value.size == 1) {
-            val worn = value[0].toInt() == 1
-            update { it.copy(inEar = worn, earLeft = if (worn) 1 else 0, earRight = if (worn) 1 else 0) }
+            val worn = if (value[0].toInt() == 1) 1 else 0
+            publish(worn, worn)
         }
+    }
+
+    private fun publish(left: Int?, right: Int?) {
+        InEarCache.put(session.deviceAddress, left, right)
+        update { it.copy(earLeft = left, earRight = right, inEar = if (left == null && right == null) null else left == 1 && right == 1) }
     }
 }
 

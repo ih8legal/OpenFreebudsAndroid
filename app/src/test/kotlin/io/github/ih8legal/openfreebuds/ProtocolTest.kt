@@ -5,6 +5,8 @@ import io.github.ih8legal.openfreebuds.device.AncMode
 import io.github.ih8legal.openfreebuds.device.CancelLevel
 import io.github.ih8legal.openfreebuds.device.Cmd
 import io.github.ih8legal.openfreebuds.device.HuaweiSession
+import io.github.ih8legal.openfreebuds.device.InEarCache
+import io.github.ih8legal.openfreebuds.device.InEarHandler
 import io.github.ih8legal.openfreebuds.device.Profiles
 import io.github.ih8legal.openfreebuds.protocol.Crc16
 import io.github.ih8legal.openfreebuds.protocol.FrameParser
@@ -132,4 +134,47 @@ class ProtocolTest {
         assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("Alice's HUAWEI FreeBuds Pro 4"))
         assertNull(Profiles.forBluetoothName("Some Speaker"))
     }
+
+    /** Packets as captured from a FreeBuds Pro 4: p1 = left, p3 = right, p2 and p4 constant. */
+    @Test
+    fun inEarHandlerReadsFourValuePackets() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Default)
+            val session = HuaweiSession(scope, Profiles.freeBudsPro3) { }
+            session.deviceAddress = "AA:BB:CC:DD:EE:FF"
+            InEarCache.clear("AA:BB:CC:DD:EE:FF")
+            val handler = session.handler<InEarHandler>()!!
+            fun push(p1: Int, p2: Int, p3: Int, p4: Int) =
+                runBlocking {
+                    handler.onPackage(
+                        HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to byteArrayOf(p1.toByte()), 2 to byteArrayOf(p2.toByte()), 3 to byteArrayOf(p3.toByte()), 4 to byteArrayOf(p4.toByte())),
+                    )
+                }
+
+            push(0, 0, 0, 1)
+            assertEquals(0, session.state.value.earLeft)
+            assertEquals(0, session.state.value.earRight)
+            assertEquals(false, session.state.value.inEar)
+
+            push(1, 0, 0, 1)
+            assertEquals(1, session.state.value.earLeft)
+            assertEquals(0, session.state.value.earRight)
+
+            push(0, 0, 1, 1)
+            assertEquals(0, session.state.value.earLeft)
+            assertEquals(1, session.state.value.earRight)
+
+            push(1, 0, 1, 1)
+            assertEquals(true, session.state.value.inEar)
+
+            // A new session for the same device starts from the last known state instead of unknown.
+            val next = HuaweiSession(scope, Profiles.freeBudsPro3) { }
+            next.deviceAddress = "AA:BB:CC:DD:EE:FF"
+            next.handler<InEarHandler>()!!.init()
+            assertEquals(1, next.state.value.earLeft)
+            assertEquals(1, next.state.value.earRight)
+            session.close()
+            next.close()
+            scope.cancel()
+        }
 }

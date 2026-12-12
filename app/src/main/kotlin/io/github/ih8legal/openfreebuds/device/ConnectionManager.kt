@@ -165,7 +165,13 @@ class ConnectionManager(context: Context) {
     }
 
     private fun markConnected(address: String, connected: Boolean) {
-        if (connected) connectedAddresses += address else connectedAddresses -= address
+        if (connected) {
+            connectedAddresses += address
+        } else {
+            connectedAddresses -= address
+            // The earbuds left (or went into the case): whatever we knew about wearing them is out of date.
+            InEarCache.clear(address)
+        }
         onLinkEvent(address, connected)
     }
 
@@ -283,7 +289,7 @@ class ConnectionManager(context: Context) {
             val device: BluetoothDevice = bt.getRemoteDevice(target.address)
             val (newLink, session) =
                 RfcommLink.connect(bt, device, profile.channel, profile.connectDelayMs, scope) { l ->
-                    HuaweiSession(scope, profile) { bytes -> l.write(bytes) }
+                    HuaweiSession(scope, profile) { bytes -> l.write(bytes) }.also { it.deviceAddress = target.address }
                 }
             link = newLink
             try {
