@@ -2,8 +2,6 @@ package io.github.ih8legal.openfreebuds.ui
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.TopAppBar
-import androidx.compose.runtime.staticCompositionLocalOf
-import io.github.ih8legal.openfreebuds.data.HeaderStyle
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
@@ -58,9 +56,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.ih8legal.openfreebuds.R
 
-/** App header behaviour for every screen; provided by [App] from the preferences. */
-val LocalHeaderStyle = staticCompositionLocalOf { HeaderStyle.FIXED }
-
 @Composable
 private fun BackButton(onBack: () -> Unit) {
     IconButton(onClick = onBack) {
@@ -69,10 +64,9 @@ private fun BackButton(onBack: () -> Unit) {
 }
 
 /**
- * Header plus scrolling list shared by every screen. The header never collapses or resizes while scrolling:
- * it is either a fixed bar, a large static bar, or plain text that scrolls away with the content.
+ * Screen with a scrolling list. The title is a plain heading at the top of the list that scrolls away with the
+ * content, so nothing resizes or jumps while scrolling.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScreenScaffold(
     title: String,
@@ -81,55 +75,21 @@ fun ScreenScaffold(
     actions: @Composable () -> Unit = {},
     content: LazyListScope.() -> Unit,
 ) {
-    val style = LocalHeaderStyle.current
-    val barColors =
-        TopAppBarDefaults.topAppBarColors(
-            containerColor = MaterialTheme.colorScheme.background,
-            scrolledContainerColor = MaterialTheme.colorScheme.background,
-        )
-    val navigation: @Composable () -> Unit = { if (onBack != null) BackButton(onBack) }
-    Scaffold(
-        topBar = {
-            when (style) {
-                HeaderStyle.FIXED ->
-                    TopAppBar(
-                        title = { Text(title) },
-                        navigationIcon = navigation,
-                        actions = { actions() },
-                        colors = barColors,
-                    )
-                HeaderStyle.LARGE_STATIC ->
-                    LargeTopAppBar(
-                        title = { Text(title) },
-                        navigationIcon = navigation,
-                        actions = { actions() },
-                        colors = barColors,
-                        scrollBehavior = null,
-                    )
-                HeaderStyle.SCROLLING -> Unit
-            }
-        },
-        snackbarHost = { SnackbarHost(snackbar) },
-    ) { padding ->
-        val list: @Composable (Modifier) -> Unit = { modifier ->
-            LazyColumn(
-                modifier = modifier,
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (style == HeaderStyle.SCROLLING) {
-                    item {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            navigation()
-                            Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-                            actions()
-                        }
-                    }
+    Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { padding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = padding.calculateBottomPadding() + 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            item {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    if (onBack != null) BackButton(onBack)
+                    Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+                    actions()
                 }
-                content()
             }
+            content()
         }
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) { list(Modifier.fillMaxSize()) }
     }
 }
 

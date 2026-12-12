@@ -6,6 +6,9 @@ data class DeviceState(
     val battery: Battery? = null,
     val anc: Anc? = null,
     val inEar: Boolean? = null,
+    /** Raw per-earbud wear state as reported (1 = in ear); null until the earbuds report it. */
+    val earLeft: Int? = null,
+    val earRight: Int? = null,
     val actions: Map<ActionId, ActionSetting> = emptyMap(),
     val autoPause: Boolean? = null,
     val lowLatency: Boolean? = null,

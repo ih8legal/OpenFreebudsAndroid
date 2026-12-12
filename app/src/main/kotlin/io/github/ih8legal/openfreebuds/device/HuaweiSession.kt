@@ -50,6 +50,11 @@ class HuaweiSession(
     /** Most recent packets no handler understood, newest last; shown in Device information for diagnosis. */
     val unhandled: StateFlow<List<String>> = mutableUnhandled.asStateFlow()
 
+    /** Add a line to the diagnostics list shown in Device information. */
+    fun recordMessage(line: String) {
+        mutableUnhandled.update { (it + line).takeLast(40) }
+    }
+
     private val pending = ConcurrentHashMap<Int, CompletableDeferred<HuaweiPacket>>()
     private val locks = ConcurrentHashMap<Int, Mutex>()
     private val inbox = Channel<HuaweiPacket>(Channel.UNLIMITED)
@@ -75,7 +80,7 @@ class HuaweiSession(
                     }
                 } else if (packet.command !in ignored) {
                     Log.d(TAG, "unhandled packet $packet")
-                    mutableUnhandled.update { (it + packet.toString()).takeLast(30) }
+                    recordMessage(packet.toString())
                 }
             }
         }

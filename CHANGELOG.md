@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Header finalised: the title is a plain heading that scrolls away with the content; the temporary header
+  options card and the fixed/large bar variants are gone.
+- In ear now tracks and shows each earbud separately ("Left: in ear · Right: out") and the raw in-ear messages
+  are listed under Device information > Diagnostics, to help work out what the Pro 4 really sends.
 - The app no longer goes looking for earbuds that are not connected to the phone. It asks Android whether the
   selected earbuds are connected and listens for connect/disconnect events instead of polling: it connects when
   they show up and stops when they leave. The Quick Settings tile is greyed out as "Not connected" meanwhile.

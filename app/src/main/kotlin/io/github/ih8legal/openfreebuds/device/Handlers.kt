@@ -502,27 +502,34 @@ class SoundQualityHandler : Handler("config_sound_quality") {
     }
 }
 
-/** In-ear detection state, pushed by the device. */
+/** In-ear detection state, pushed by the device when it changes. Tracks each earbud separately. */
 class InEarHandler : Handler("tws_in_ear") {
     override val commands = setOf(Cmd.IN_EAR_EVENT, Cmd.IN_EAR_EVENT_2)
 
     override suspend fun onInit() {
         // The earbuds only push this on change, so it stays unknown until an earbud is moved.
-        update { it.copy(inEar = null) }
+        update { it.copy(inEar = null, earLeft = null, earRight = null) }
     }
 
     override suspend fun onPackage(packet: HuaweiPacket) {
+        // Keep the raw message so what the earbuds really send can be inspected in Device information.
+        session.recordMessage("in-ear $packet")
         if (packet.command == Cmd.IN_EAR_EVENT_2) {
             val first = packet.find(1)
             val second = packet.find(2)
-            if (first.size == 1 && second.size == 1) {
-                val both = first[0].toInt() == 1 && second[0].toInt() == 1
-                update { it.copy(inEar = both) }
+            // Either parameter may arrive on its own; keep the other ear's last known value.
+            update { state ->
+                val left = if (first.size == 1) first[0].toInt() else state.earLeft
+                val right = if (second.size == 1) second[0].toInt() else state.earRight
+                state.copy(earLeft = left, earRight = right, inEar = left == 1 && right == 1)
             }
             return
         }
         val value = packet.find(8, 9)
-        if (value.size == 1) update { it.copy(inEar = value[0].toInt() == 1) }
+        if (value.size == 1) {
+            val worn = value[0].toInt() == 1
+            update { it.copy(inEar = worn, earLeft = if (worn) 1 else 0, earRight = if (worn) 1 else 0) }
+        }
     }
 }
 

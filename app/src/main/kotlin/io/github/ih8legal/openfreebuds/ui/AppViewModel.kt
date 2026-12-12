@@ -97,11 +97,6 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         mutablePrefsVersion.value++
     }
 
-    fun setHeaderStyle(style: io.github.ih8legal.openfreebuds.data.HeaderStyle) {
-        prefs.headerStyle = style
-        mutablePrefsVersion.value++
-    }
-
     fun setTileLevel(level: Int?) {
         prefs.tileCancelLevel = level
         mutablePrefsVersion.value++

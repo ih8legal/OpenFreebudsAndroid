@@ -75,6 +75,11 @@
     <string name="sq_connectivity">Connection</string>
     <string name="sq_quality">Sound</string>
     <string name="in_ear">In ear</string>
+    <string name="in_ear_each">Left: %1$s · Right: %2$s</string>
+    <string name="ear_unknown">unknown</string>
+    <string name="ear_in">in ear</string>
+    <string name="ear_out">out</string>
+    <string name="ear_other">state %1$d</string>
     <string name="in_ear_summary">Updates when you put an earbud in or take it out</string>
     <string name="in_ear_yes">Both earbuds are being worn</string>
     <string name="in_ear_no">Not worn</string>
@@ -164,8 +169,8 @@
     <string name="info_serial_left">Left serial number</string>
     <string name="info_serial_right">Right serial number</string>
     <string name="info_profile">Profile</string>
-    <string name="info_unrecognised">Unrecognised messages</string>
-    <string name="info_unrecognised_summary">Messages from the earbuds this app does not understand yet. Put an earbud in and out, then share what appears here to help add support.</string>
+    <string name="info_unrecognised">Diagnostics</string>
+    <string name="info_unrecognised_summary">Messages from the earbuds this app does not understand yet, and in-ear updates. Take an earbud out of the case, put it in, then take it out again, and share what appears here to help fix detection.</string>
     <string name="info_unrecognised_none">None received yet.</string>
     <string name="info_address">Bluetooth address</string>
 
@@ -193,11 +198,6 @@
     <string name="cycle_cancel_off">Cancellation and off</string>
     <string name="cycle_aware_off">Awareness and off</string>
 
-    <string name="section_interface">Interface (temporary)</string>
-    <string name="header_style">App header</string>
-    <string name="header_fixed">Fixed bar</string>
-    <string name="header_scrolling">Title scrolls away</string>
-    <string name="header_large">Large and static</string>
 
     <!-- About -->
     <string name="title_about">About</string>

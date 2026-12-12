@@ -28,10 +28,7 @@ fun App(vm: AppViewModel, requestPermission: () -> Unit) {
     BackHandler(enabled = screen != Screen.HOME) { screen = Screen.HOME }
 
     val back = { screen = Screen.HOME }
-    val prefsVersion by vm.prefsVersion.collectAsState()
-    @Suppress("UNUSED_VARIABLE") val refresh = prefsVersion
     OpenFreebudsTheme {
-      androidx.compose.runtime.CompositionLocalProvider(LocalHeaderStyle provides vm.prefs.headerStyle) {
         when (screen) {
             Screen.HOME -> HomeScreen(vm, connection, state, snackbar, requestPermission) { screen = it }
             Screen.GESTURES -> GesturesScreen(vm, state, snackbar, back)
@@ -40,6 +37,5 @@ fun App(vm: AppViewModel, requestPermission: () -> Unit) {
             Screen.INFO -> InfoScreen(vm, connection, state, snackbar, back)
             Screen.ABOUT -> AboutScreen(snackbar, back)
         }
-      }
     }
 }

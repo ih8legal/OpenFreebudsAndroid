@@ -144,13 +144,14 @@ fun HomeScreen(
                     }
                 }
 
-                val inEar = state.inEar
+                val earLeft = state.earLeft
+                val earRight = state.earRight
                 SettingRow(
                     stringResource(R.string.in_ear),
-                    when (inEar) {
-                        null -> stringResource(R.string.in_ear_summary)
-                        true -> stringResource(R.string.in_ear_yes)
-                        false -> stringResource(R.string.in_ear_no)
+                    if (earLeft == null && earRight == null) {
+                        stringResource(R.string.in_ear_summary)
+                    } else {
+                        stringResource(R.string.in_ear_each, earStateLabel(earLeft), earStateLabel(earRight))
                     },
                     enabled = ready,
                 )
@@ -196,7 +197,6 @@ fun HomeScreen(
                 ) { navigate(Screen.ABOUT) }
             }
         }
-        item { InterfaceCard(vm) }
     }
 
     if (languageDialog) {
@@ -429,3 +429,12 @@ private fun NoiseCard(anc: Anc?, ready: Boolean, vm: AppViewModel) {
         }
     }
 }
+
+@Composable
+private fun earStateLabel(value: Int?): String =
+    when (value) {
+        null -> stringResource(R.string.ear_unknown)
+        1 -> stringResource(R.string.ear_in)
+        0 -> stringResource(R.string.ear_out)
+        else -> stringResource(R.string.ear_other, value)
+    }

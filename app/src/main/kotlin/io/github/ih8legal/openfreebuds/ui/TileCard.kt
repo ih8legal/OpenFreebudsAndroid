@@ -13,7 +13,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import io.github.ih8legal.openfreebuds.R
-import io.github.ih8legal.openfreebuds.data.HeaderStyle
 import io.github.ih8legal.openfreebuds.data.TileCycle
 import io.github.ih8legal.openfreebuds.device.CancelLevel
 import io.github.ih8legal.openfreebuds.tile.AncTileService
@@ -79,38 +78,6 @@ fun TileSettingsCard(vm: AppViewModel, onMessage: (Int) -> Unit) {
         null -> Unit
     }
 }
-
-/** Temporary card for trying the three header behaviours; to be removed once one is chosen. */
-@Composable
-fun InterfaceCard(vm: AppViewModel) {
-    val version by vm.prefsVersion.collectAsState()
-    var open by remember { mutableStateOf(false) }
-
-    @Suppress("UNUSED_VARIABLE") val refresh = version
-    val style = vm.prefs.headerStyle
-    SectionCard(stringResource(R.string.section_interface)) {
-        SettingRow(stringResource(R.string.header_style), headerLabel(style)) { open = true }
-    }
-    if (open) {
-        ChoiceDialog(
-            title = stringResource(R.string.header_style),
-            options = HeaderStyle.entries.map { it to headerLabel(it) },
-            selected = style,
-            onSelect = { vm.setHeaderStyle(it) },
-            onDismiss = { open = false },
-        )
-    }
-}
-
-@Composable
-private fun headerLabel(style: HeaderStyle): String =
-    stringResource(
-        when (style) {
-            HeaderStyle.FIXED -> R.string.header_fixed
-            HeaderStyle.SCROLLING -> R.string.header_scrolling
-            HeaderStyle.LARGE_STATIC -> R.string.header_large
-        },
-    )
 
 @Composable
 private fun cycleLabel(cycle: TileCycle): String =
