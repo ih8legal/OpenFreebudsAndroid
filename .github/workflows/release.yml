@@ -1,0 +1,127 @@
+name: Release
+
+# Run it from the Actions tab with a version number (bumps the version, rolls the changelog, tags and
+# publishes), or push a v* tag yourself. Publishes a signed APK as a GitHub release (picked up by
+# IzzyOnDroid; F-Droid builds from the tag itself) and, when enabled, uploads the bundle to Google Play.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, for example 1.0.1"
+        required: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - name: Bump version, roll changelog, tag
+        id: tag
+        run: |
+          python3 .github/scripts/prepare_release.py "${{ inputs.version }}"
+          VERSION="${{ inputs.version }}"
+          VERSION="${VERSION#v}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Release $VERSION"
+          git tag "v$VERSION"
+          git push origin main "v$VERSION"
+          echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: [prepare]
+    # Run after a manual dispatch (prepare succeeded) or a plain tag push (prepare skipped).
+    if: ${{ !cancelled() && !failure() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.prepare.outputs.tag || github.ref }}
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KEYSTORE_B64" ]; then
+            echo "::error::DEBUG_KEYSTORE_B64 is not set; a release must be signed with the permanent key."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_B64" | tr -cd 'A-Za-z0-9+/=' > "$RUNNER_TEMP/release.b64"
+          pad=$(( (4 - $(wc -c < "$RUNNER_TEMP/release.b64") % 4) % 4 ))
+          for _ in $(seq 1 "$pad"); do printf '=' >> "$RUNNER_TEMP/release.b64"; done
+          base64 -d "$RUNNER_TEMP/release.b64" > "$RUNNER_TEMP/release.p12"
+          echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
+
+      - name: Test and build
+        env:
+          RELEASE_STORE_PASSWORD: ${{ secrets.DEBUG_STORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
+        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease --stacktrace
+
+      - name: Collect files
+        id: files
+        run: |
+          TAG="${{ needs.prepare.outputs.tag || github.ref_name }}"
+          mkdir -p dist
+          cp app/build/outputs/apk/release/*.apk "dist/OpenFreebuds-${TAG}.apk"
+          cp app/build/outputs/bundle/release/*.aab "dist/OpenFreebuds-${TAG}.aab"
+          (cd dist && sha256sum *.apk *.aab > SHA256SUMS.txt)
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs "dist/OpenFreebuds-${TAG}.apk" | head -3
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          # Notes: the changelog section of this version if present.
+          awk -v v="${TAG#v}" '$0 ~ "^## "v" " {f=1; next} /^## / {f=0} f' CHANGELOG.md > dist/notes.md
+          [ -s dist/notes.md ] || echo "See CHANGELOG.md." > dist/notes.md
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ steps.files.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/*.apk dist/*.aab dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "$TAG" dist/*.apk dist/*.aab dist/SHA256SUMS.txt \
+              --title "OpenFreebuds Android $TAG" --notes-file dist/notes.md
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-files
+          path: dist/
+
+      # Google Play: off until the repository variable PLAY_PUBLISH is set to "true" and the secret
+      # PLAY_SERVICE_ACCOUNT_JSON exists (see docs/PUBLISHING.md).
+      - name: Upload to Google Play
+        if: ${{ vars.PLAY_PUBLISH == 'true' }}
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: io.github.ih8legal.openfreebuds
+          releaseFiles: dist/*.aab
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: completed
+          mappingFile: app/build/outputs/mapping/release/mapping.txt
+          whatsNewDirectory: fastlane/metadata/android/en-US/changelogs

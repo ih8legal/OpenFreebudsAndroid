@@ -3,9 +3,6 @@ plugins {
     alias(libs.plugins.compose.compiler)
 }
 
-val versionNameProvider = providers.gradleProperty("version.name")
-val versionCodeProvider = providers.gradleProperty("version.code").map(String::toInt)
-
 android {
     namespace = "io.github.ih8legal.openfreebuds"
     compileSdk = 37
@@ -14,8 +11,10 @@ android {
         applicationId = "io.github.ih8legal.openfreebuds"
         minSdk = 29
         targetSdk = 37
-        versionCode = versionCodeProvider.get()
-        versionName = versionNameProvider.get()
+        // Literal values on purpose: F-Droid's update check reads them straight from this file.
+        // The release workflow rewrites both lines (versionCode = major * 10000 + minor * 100 + patch).
+        versionCode = 10000
+        versionName = "1.0.0"
     }
 
     signingConfigs {

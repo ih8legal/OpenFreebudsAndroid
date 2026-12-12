@@ -42,16 +42,22 @@ background service or notification.
 Same list as OpenFreebuds, see [docs/devices](docs/devices). Models that are marked untested there are
 untested here too. Pair the earbuds in the system Bluetooth settings first.
 
+The list is imported from upstream automatically (see [Staying in sync with upstream](#staying-in-sync-with-upstream)).
+Documentation alone does not add a model: it also needs a profile in
+[`DeviceProfile.kt`](app/src/main/kotlin/io/github/ih8legal/openfreebuds/device/DeviceProfile.kt).
+
 ## Install
 
-Debug builds are produced by GitHub Actions on every push: open the latest run of the *Build APK* workflow
-and download the `OpenFreebuds-debug-apk` artifact. Requires Android 10 or newer. Pair the earbuds in the
-system Bluetooth settings first, then grant the "Nearby devices" permission when asked.
+- **F-Droid** and **IzzyOnDroid**: submission in progress, see [docs/PUBLISHING.md](docs/PUBLISHING.md).
+- **GitHub releases**: signed APKs are attached to every [release](../../releases).
+- **CI builds**: every push produces a debug APK; open the latest run of the *Build APK* workflow and download
+  the `OpenFreebuds-debug-apk` artifact.
 
-To keep the same signature between builds (so updates install over each other), add these repository
-secrets under Settings > Secrets and variables > Actions: `DEBUG_KEYSTORE_B64` (the base64 of a PKCS12
-keystore), `DEBUG_STORE_PASSWORD`, `DEBUG_KEY_ALIAS` and `DEBUG_KEY_PASSWORD`. Without them every build is
-signed with a throwaway debug key and must be uninstalled before the next one is installed.
+Requires Android 10 or newer. Pair the earbuds in the system Bluetooth settings first, then grant the "Nearby
+devices" permission when asked.
+
+Maintainers: the repository secrets that keep the signature stable, and how releases are made, are described
+in [docs/PUBLISHING.md](docs/PUBLISHING.md). Without them every CI build is signed with a throwaway debug key.
 
 ## Build
 
@@ -61,6 +67,20 @@ signed with a throwaway debug key and must be uninstalled before the next one is
 ```
 
 Needs JDK 21 and the Android SDK. No Android Studio required.
+
+## Branches
+
+- `main`: the Android app (this branch).
+- `upstream`: an untouched mirror of [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds),
+  including the original Python driver the Kotlin protocol code is ported from. Updated automatically.
+
+## Staying in sync with upstream
+
+A weekly GitHub Action (`sync-upstream.yml`) refreshes the `upstream` branch and, when upstream's
+supported-devices documentation or Huawei driver changed, opens a pull request that imports `docs/devices`
+and lists upstream commits to review and any documented models that still lack a Kotlin profile. Merging and
+releasing stay manual, so nothing untested reaches users. Last imported upstream commit: see
+[`UPSTREAM_SYNC`](UPSTREAM_SYNC).
 
 ## Credits
 
@@ -72,10 +92,10 @@ the following come from that project:
 - the per-model device profiles and their documentation in [docs/devices](docs/devices);
 - the equalizer presets, translations of feature names and the application logo used as the launcher icon.
 
-The Kotlin code in `app/` is a port of the Python driver in `openfreebuds/driver/huawei`, which is kept in
-this repository unchanged for reference together with the rest of the original sources. The original README
-is in [docs/README_upstream.md](docs/README_upstream.md). Thank you to everyone who documented and tested these
-devices there.
+The Kotlin code in `app/` is a port of the Python driver in `openfreebuds/driver/huawei`. The complete original
+sources, history and README are kept in this repository's
+[`upstream` branch](../../tree/upstream) and at [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds).
+Thank you to everyone who documented and tested these devices there.
 
 Other credits:
 
@@ -84,6 +104,10 @@ Other credits:
 - The Android port was written with [Claude](https://claude.ai) by Anthropic.
 - HUAWEI, FreeBuds and HONOR are trademarks of their owners. This project is not affiliated with or endorsed
   by them or by the OpenFreebuds author.
+
+## Privacy
+
+The app collects nothing and has no internet access, see [PRIVACY.md](PRIVACY.md).
 
 ## License
 

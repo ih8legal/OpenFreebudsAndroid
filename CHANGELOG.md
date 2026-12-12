@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Repository restructured for publishing: the Android port is the root of `main`, the original desktop sources
+  live in the automatically updated `upstream` branch, weekly upstream device sync, release workflow, store
+  metadata for F-Droid and Google Play, and a privacy policy.
 - In-ear: the FreeBuds Pro 4 sends four values, the right earbud is the third one; both earbuds are now read
   correctly. The last known state is kept across reconnects (and the earbuds are asked for it on connect).
 - Header finalised: the title is a plain heading that scrolls away with the content; the temporary header

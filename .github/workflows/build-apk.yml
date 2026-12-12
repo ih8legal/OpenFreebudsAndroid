@@ -52,6 +52,9 @@ jobs:
           DEBUG_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
         run: ./gradlew :app:assembleDebug --stacktrace
 
+      - name: Check that the release build (R8) still works
+        run: ./gradlew :app:assembleRelease --stacktrace
+
       - uses: actions/upload-artifact@v4
         with:
           name: OpenFreebuds-debug-apk

@@ -1,0 +1,19 @@
+Control your HUAWEI and HONOR earbuds from your phone, without the official app. OpenFreebuds is an Android port of the open-source OpenFreebuds project and talks to the earbuds over Bluetooth using the same reverse-engineered protocol.
+
+<b>Features</b>
+• Quick Settings tile: switch noise cancellation with one tap, battery of each earbud and the case in the tile
+• Noise cancellation: cancellation, awareness and off, with levels where the model supports them
+• Battery for left earbud, right earbud and case
+• Gestures: double tap, triple tap, press and hold, swipe and power button
+• Equalizer with presets and custom curves
+• Sound quality preference, low latency mode, pause when removed, in-ear status
+• Dual connect (multipoint) and voice prompt language
+• Device information
+
+<b>How it works</b>
+Pair your earbuds in the system Bluetooth settings first. The app only connects while it or the tile is open, and only when Android reports the earbuds as connected to your phone. There is no background service, no account, no ads, no tracking and no internet access.
+
+<b>Supported devices</b>
+Same list as OpenFreebuds, including FreeBuds Pro, Pro 2, Pro 3, Pro 4, Pro 5, FreeBuds 3, 4i, 5i, 6i, SE, SE 2, Studio, FreeClip, FreeClip 2, FreeLace Pro and HONOR Earbuds. Models marked untested upstream are untested here too.
+
+This is an unofficial project. HUAWEI and HONOR are trademarks of their owners and are not affiliated with it. Free software under the GPL-3.0-or-later; based on OpenFreebuds by MelianMiko.

@@ -1,0 +1,70 @@
+name: Sync upstream devices
+
+# Mirrors melianmiko/OpenFreebuds into the `upstream` branch and opens a pull request when its
+# supported-devices documentation (or the Huawei driver) changed. Nothing is merged or released
+# automatically: new models still need a Kotlin profile.
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          # Optional personal access token (needs "workflow" scope) so the mirror can also carry upstream
+          # changes to workflow files. Without it the default token is used.
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/melianmiko/OpenFreebuds.git
+          git fetch --no-tags upstream main
+          echo "NEW_SHA=$(git rev-parse upstream/main)" >> "$GITHUB_ENV"
+          echo "LAST_SHA=$(cat UPSTREAM_SYNC)" >> "$GITHUB_ENV"
+
+      - name: Refresh the pristine upstream branch
+        # GitHub refuses pushes that touch workflow files without a token that has the workflow scope.
+        continue-on-error: true
+        run: git push --force origin upstream/main:refs/heads/upstream
+
+      - name: Check for relevant changes
+        id: changes
+        run: |
+          if git diff --quiet "$LAST_SHA" "$NEW_SHA" -- docs/devices openfreebuds/driver/huawei; then
+            echo "relevant=false" >> "$GITHUB_OUTPUT"
+            echo "Nothing relevant changed upstream."
+          else
+            echo "relevant=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Import documentation and build the report
+        if: steps.changes.outputs.relevant == 'true'
+        run: |
+          rm -rf docs/devices
+          git checkout upstream/main -- docs/devices
+          python3 .github/scripts/upstream_report.py "$LAST_SHA" "$NEW_SHA" "$RUNNER_TEMP/pr-body.md"
+          echo "$NEW_SHA" > UPSTREAM_SYNC
+
+      - name: Open pull request
+        if: steps.changes.outputs.relevant == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+          branch: sync/upstream-devices
+          base: main
+          title: "Sync supported devices from upstream"
+          commit-message: "Sync supported devices from upstream (${{ env.NEW_SHA }})"
+          body-path: ${{ runner.temp }}/pr-body.md
+          add-paths: |
+            docs/devices
+            UPSTREAM_SYNC
+          delete-branch: true

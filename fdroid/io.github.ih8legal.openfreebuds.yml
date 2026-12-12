@@ -1,0 +1,29 @@
+# DRAFT metadata for https://gitlab.com/fdroid/fdroiddata (copy to metadata/io.github.ih8legal.openfreebuds.yml
+# in a merge request once the first release tag exists). See docs/PUBLISHING.md.
+Categories:
+  - Connectivity
+License: GPL-3.0-or-later
+AuthorName: ih8legal
+WebSite: https://github.com/ih8legal/OpenFreebudsAndroid
+SourceCode: https://github.com/ih8legal/OpenFreebudsAndroid
+IssueTracker: https://github.com/ih8legal/OpenFreebudsAndroid/issues
+Changelog: https://github.com/ih8legal/OpenFreebudsAndroid/blob/main/CHANGELOG.md
+
+AutoName: OpenFreebuds
+
+RepoType: git
+Repo: https://github.com/ih8legal/OpenFreebudsAndroid.git
+
+Builds:
+  - versionName: 1.0.0
+    versionCode: 10000
+    commit: v1.0.0
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+UpdateCheckData: app/build.gradle.kts|versionCode = (\d+)|.|versionName = "([\d.]+)"
+CurrentVersion: 1.0.0
+CurrentVersionCode: 10000
