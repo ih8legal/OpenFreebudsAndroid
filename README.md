@@ -8,13 +8,24 @@ An Android port of [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds), w
 native Material 3 (Material You) interface. It talks to the earbuds over Bluetooth Classic using the same
 reverse-engineered protocol as the desktop application.
 
-<div align="center">
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="250" alt="Connected: earbuds card, battery, noise cancellation and Quick Settings tile options" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="250" alt="Connected: earbud settings, device information and credits" />
-<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="250" alt="Not connected: controls stay visible but greyed out" />
-</div>
+<table align="center">
+  <tr>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Connected: earbuds card, battery, noise cancellation and Quick Settings tile options" /></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Connected: earbud settings, device information and credits" /></td>
+    <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Not connected: controls stay visible but greyed out" /></td>
+  </tr>
+  <tr>
+    <td align="center">Connected: battery, noise cancellation and tile options</td>
+    <td align="center">Connected: earbud settings, device information and credits</td>
+    <td align="center">Not connected: controls stay visible but greyed out</td>
+  </tr>
+</table>
 
-*Left and middle: connected to a FreeBuds Pro 4. Right: earbuds not connected, controls greyed out.*
+<div align="center">
+<img src="docs/screenshots/quick-settings-tile.png" width="520" alt="Quick Settings tile showing the noise cancellation mode and battery levels" />
+<br />
+<sub>Quick Settings tile: tap to switch noise cancellation; the subtitle shows left, right and case battery.</sub>
+</div>
 
 ## Features
 
