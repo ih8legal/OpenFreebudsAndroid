@@ -45,8 +45,9 @@ Actions > Release > Run workflow > enter a version such as `1.0.1`. It moves the
 3. After acceptance every new `v*` tag is built and published automatically, usually within a few days. F-Droid
    signs with its own key, so F-Droid and GitHub builds cannot update each other.
 
-Store texts and the icon come from `fastlane/metadata/android/en-US`. Screenshots are missing: add 2 to 8 PNGs
-in `fastlane/metadata/android/en-US/images/phoneScreenshots/` (crop out serial numbers and Bluetooth addresses).
+Store texts and the icon come from `fastlane/metadata/android/en-US`. Screenshots live in
+`fastlane/metadata/android/en-US/images/phoneScreenshots/` (2 to 8 PNGs; crop out serial numbers and Bluetooth
+addresses) and are also shown in the README.
 
 ## IzzyOnDroid
 

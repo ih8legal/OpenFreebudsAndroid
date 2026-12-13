@@ -8,6 +8,14 @@ An Android port of [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds), w
 native Material 3 (Material You) interface. It talks to the earbuds over Bluetooth Classic using the same
 reverse-engineered protocol as the desktop application.
 
+<div align="center">
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="250" alt="Connected: earbuds card, battery, noise cancellation and Quick Settings tile options" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" width="250" alt="Connected: earbud settings, device information and credits" />
+<img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" width="250" alt="Not connected: controls stay visible but greyed out" />
+</div>
+
+*Left and middle: connected to a FreeBuds Pro 4. Right: earbuds not connected, controls greyed out.*
+
 ## Features
 
 Everything lives on one scrolling page; controls stay visible but greyed out while the earbuds are not
