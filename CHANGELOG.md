@@ -4,7 +4,7 @@
 
 - Noise control wording: the widget's "Cancel" button, which read like a dismiss action, is now "Cancellation"; modes are "Cancellation", "Awareness" and "Off" everywhere. Widget mode buttons stack the icon above the label so the text has room.
 
-- Widget redesign: Material 3 style battery rings (round caps, gap before the track) and mode chips, with every colour taken from Material You roles so it follows the wallpaper and dark mode. 4x3 size.
+- Widget redesign: Material 3 style battery bars (the same layout as the app: label, bar, percentage) and mode chips, with every colour taken from Material You roles so it follows the wallpaper and dark mode. 4x3 size.
 
 - Widget: shows "Connected" while the earbuds are connected to the phone (it used to read as disconnected as soon as the short control connection closed), keeps the control connection open for 20 seconds after a tap, and gives the name more room. Real screenshot as the widget preview in launcher pickers.
 

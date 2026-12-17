@@ -35,14 +35,14 @@ object WidgetViews {
         views.setTextViewText(R.id.widget_status, statusText(context, s, now))
 
         val hasParts = s.left != null || s.right != null || s.case != null
-        ring(views, R.id.widget_left, R.id.widget_left_ring, if (hasParts) s.left else s.global)
-        ring(views, R.id.widget_right, R.id.widget_right_ring, s.right)
-        ring(views, R.id.widget_case, R.id.widget_case_ring, s.case)
+        bar(views, R.id.widget_left, R.id.widget_left_bar, if (hasParts) s.left else s.global)
+        bar(views, R.id.widget_right, R.id.widget_right_bar, s.right)
+        bar(views, R.id.widget_case, R.id.widget_case_bar, s.case)
         views.setTextViewText(
             R.id.widget_left_label,
             context.getString(if (hasParts) R.string.battery_left else R.string.battery_overall),
         )
-        // Without separate left/right values (single battery value) only one ring makes sense.
+        // Without separate left/right values (single battery value) only one row makes sense.
         val partsVisibility = if (hasParts) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_right_col, partsVisibility)
         views.setViewVisibility(R.id.widget_case_col, partsVisibility)
@@ -61,9 +61,10 @@ object WidgetViews {
         return views
     }
 
-    private fun ring(views: RemoteViews, textId: Int, ringId: Int, value: Int?) {
+    /** One battery row, like the app's battery card: label, bar and percentage. */
+    private fun bar(views: RemoteViews, textId: Int, barId: Int, value: Int?) {
         views.setTextViewText(textId, percent(value))
-        views.setInt(ringId, "setImageLevel", (value ?: 0).coerceIn(0, 100))
+        views.setProgressBar(barId, 100, (value ?: 0).coerceIn(0, 100), false)
     }
 
     internal fun percent(value: Int?): String = if (value == null) "–" else "$value%"

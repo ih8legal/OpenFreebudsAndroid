@@ -62,98 +62,113 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:gravity="center"
-            android:orientation="horizontal">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
+            android:gravity="center_vertical"
             android:orientation="vertical">
 
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-                <ImageView
-                    android:id="@+id/widget_left_ring"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/widget_ring_levels" />
+                <TextView
+                    android:id="@+id/widget_left_label"
+                    style="@style/WidgetRowText"
+                    android:layout_width="64dp"
+                    android:text="@string/battery_left" />
+
+                <ProgressBar
+                    android:id="@+id/widget_left_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="92"
+                    android:progressDrawable="@drawable/widget_progress" />
 
                 <TextView
                     android:id="@+id/widget_left"
-                    style="@style/WidgetPercent"
+                    style="@style/WidgetRowText"
+                    android:layout_width="44dp"
+                    android:gravity="end"
                     android:text="92%" />
-            </FrameLayout>
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/widget_left_label"
-                style="@style/WidgetLabel"
-                android:text="@string/battery_left" />
-        </LinearLayout>
+            <LinearLayout android:id="@+id/widget_right_col"
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <LinearLayout android:id="@+id/widget_right_col"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+                <TextView
+                    android:id="@+id/widget_right_label"
+                    style="@style/WidgetRowText"
+                    android:layout_width="64dp"
+                    android:text="@string/battery_right" />
 
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp">
-
-                <ImageView
-                    android:id="@+id/widget_right_ring"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/widget_ring_levels" />
+                <ProgressBar
+                    android:id="@+id/widget_right_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="92"
+                    android:progressDrawable="@drawable/widget_progress" />
 
                 <TextView
                     android:id="@+id/widget_right"
-                    style="@style/WidgetPercent"
+                    style="@style/WidgetRowText"
+                    android:layout_width="44dp"
+                    android:gravity="end"
                     android:text="92%" />
-            </FrameLayout>
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/widget_right_label"
-                style="@style/WidgetLabel"
-                android:text="@string/battery_right" />
-        </LinearLayout>
+            <LinearLayout android:id="@+id/widget_case_col"
+                android:layout_width="match_parent"
+                android:layout_height="22dp"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="4dp"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <LinearLayout android:id="@+id/widget_case_col"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
+                <TextView
+                    android:id="@+id/widget_case_label"
+                    style="@style/WidgetRowText"
+                    android:layout_width="64dp"
+                    android:text="@string/battery_case" />
 
-            <FrameLayout
-                android:layout_width="60dp"
-                android:layout_height="60dp">
-
-                <ImageView
-                    android:id="@+id/widget_case_ring"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/widget_ring_levels" />
+                <ProgressBar
+                    android:id="@+id/widget_case_bar"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="0dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="12dp"
+                    android:layout_marginEnd="12dp"
+                    android:layout_weight="1"
+                    android:max="100"
+                    android:progress="92"
+                    android:progressDrawable="@drawable/widget_progress" />
 
                 <TextView
                     android:id="@+id/widget_case"
-                    style="@style/WidgetPercent"
+                    style="@style/WidgetRowText"
+                    android:layout_width="44dp"
+                    android:gravity="end"
                     android:text="92%" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/widget_case_label"
-                style="@style/WidgetLabel"
-                android:text="@string/battery_case" />
-        </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 

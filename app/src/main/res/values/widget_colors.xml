@@ -7,7 +7,4 @@
     <color name="widget_on_primary">#FFFFFF</color>
     <color name="widget_secondary_container">#DCE2F9</color>
     <color name="widget_on_secondary_container">#141B2C</color>
-    <color name="widget_ring">#4059A9</color>
-    <color name="widget_ring_track">#DCE2F9</color>
-    <color name="widget_ring_low">#BA1A1A</color>
 </resources>
