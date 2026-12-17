@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Home screen widget: battery levels (left, right, case) and the noise cancellation mode, with one tap mode switching and a refresh button. Shows the last known values, dimmed, while the earbuds are not connected. Add it from the app or the launcher's widget picker.
+
 - Repository restructured for publishing: the Android port is the root of `main`, the original desktop sources
   live in the automatically updated `upstream` branch, weekly upstream device sync, release workflow, store
   metadata for F-Droid and Google Play, and a privacy policy.

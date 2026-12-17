@@ -332,7 +332,10 @@ class ConnectionManager(context: Context) {
 
         fun get(context: Context): ConnectionManager =
             instance ?: synchronized(this) {
-                instance ?: ConnectionManager(context).also { instance = it }
+                instance ?: ConnectionManager(context).also {
+                    instance = it
+                    io.github.ih8legal.openfreebuds.widget.WidgetSync.start(context, it)
+                }
             }
     }
 }

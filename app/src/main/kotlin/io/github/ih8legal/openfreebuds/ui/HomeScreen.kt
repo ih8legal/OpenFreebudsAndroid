@@ -98,6 +98,7 @@ fun HomeScreen(
         item { BatteryCard(state.battery, ready) }
         item { NoiseCard(state.anc, ready, vm) }
         item { TileSettingsCard(vm) { message -> scope.launch { snackbar.showSnackbar(context.getString(message)) } } }
+        item { WidgetCard { message -> scope.launch { snackbar.showSnackbar(context.getString(message)) } } }
         item {
             SectionCard(stringResource(R.string.section_settings)) {
                 val autoPause = state.autoPause

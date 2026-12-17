@@ -40,6 +40,7 @@ connected or do not support them.
 - **Quick Settings tile**: tap to cycle noise cancellation, long-press to open the app. Battery of each earbud
   and the case shows in the tile subtitle. Tile options (which modes to cycle, cancellation level) are on the
   main page. The tile is greyed out as "Not connected" when the earbuds are not connected to the phone.
+- **Home screen widget**: battery of left, right and case plus the noise cancellation mode; tap a mode to switch, or the refresh icon to reconnect briefly. Shows the last known values (dimmed) while the earbuds are away.
 - **Earbud settings**: pause when removed, low latency mode, sound quality preference, in-ear status per earbud,
   gestures (double tap, triple tap, press and hold, swipe, power button), equalizer (built-in and custom presets
   with per-band sliders), dual connect (multipoint) and voice prompt language.

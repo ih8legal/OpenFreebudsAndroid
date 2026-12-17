@@ -193,6 +193,15 @@
     <string name="settings_add_tile_summary">Tap to switch noise cancellation modes without opening the app</string>
     <string name="settings_tile_added">Tile added</string>
     <string name="settings_tile_manual">Open Quick Settings, choose edit, and drag “Noise cancellation” in.</string>
+    <string name="settings_widget">Home screen widget</string>
+    <string name="settings_add_widget">Add widget to home screen</string>
+    <string name="settings_add_widget_summary">Battery levels and noise cancellation mode at a glance; tap a mode to switch</string>
+    <string name="settings_widget_manual">Long-press the home screen, choose Widgets, and pick OpenFreebuds.</string>
+    <string name="widget_label">OpenFreebuds</string>
+    <string name="widget_description">Earbud battery levels and noise cancellation mode</string>
+    <string name="widget_connected">Connected</string>
+    <string name="widget_last_seen">Last seen %1$s</string>
+    <string name="widget_refresh">Refresh</string>
     <string name="cycle_all">Cancellation, awareness, off</string>
     <string name="cycle_cancel_aware">Cancellation and awareness</string>
     <string name="cycle_cancel_off">Cancellation and off</string>
