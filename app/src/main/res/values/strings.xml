@@ -213,7 +213,7 @@
     <string name="about_version">Version %1$s</string>
     <string name="about_summary">An Android port of OpenFreebuds for HUAWEI and HONOR earbuds. This is an unofficial, independent port: not affiliated with or endorsed by the OpenFreebuds project, HUAWEI or HONOR.</string>
     <string name="about_credits">Credits</string>
-    <string name="about_credit_upstream">OpenFreebuds by MelianMiko: the reverse-engineered protocol, device profiles and app logo this port is built on.</string>
+    <string name="about_credit_upstream">OpenFreebuds by MelianMiko: the reverse-engineered protocol and device profiles this port is built on, and the original logo that the round icon is redrawn from.</string>
     <string name="about_credit_first">The first prototype of the quick settings tile was built with Google Antigravity.</string>
     <string name="about_license">License</string>
     <string name="about_license_text">Licensed under the GNU General Public License v3.0 or later, the same license as OpenFreebuds. The source code is available on GitHub.</string>

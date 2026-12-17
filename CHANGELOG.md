@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- New round launcher icon: the original OpenFreebuds logo redrawn with a round case, with a themed-icon layer. Source in `docs/logo.svg`.
+
 - Presented as an unofficial, independent port: notice in the README, About screen and store descriptions; store title is now "OpenFreebuds Android".
 
 - Home screen widget: battery levels (left, right, case) and the noise cancellation mode, with one tap mode switching and a refresh button. Shows the last known values, dimmed, while the earbuds are not connected. Add it from the app or the launcher's widget picker.

@@ -114,7 +114,7 @@ the following come from that project:
 
 - the reverse-engineered Huawei SPP protocol: packet format, checksums and every command used here;
 - the per-model device profiles and their documentation in [docs/devices](docs/devices);
-- the equalizer presets, translations of feature names and the application logo used as the launcher icon.
+- the equalizer presets, translations of feature names and the original application logo, which the round launcher icon is redrawn from.
 
 The Kotlin code in `app/` is a port of the Python driver in `openfreebuds/driver/huawei`. The complete original
 sources, history and README are kept in this repository's

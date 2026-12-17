@@ -29,7 +29,7 @@ fun AboutScreen(snackbar: SnackbarHostState, onBack: () -> Unit) {
     ScreenScaffold(stringResource(R.string.title_about), onBack, snackbar) {
         item {
             Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Image(painterResource(R.drawable.ic_launcher_logo), contentDescription = null, modifier = Modifier.size(96.dp))
+                Image(painterResource(R.drawable.ic_logo), contentDescription = null, modifier = Modifier.size(96.dp))
                 Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME), style = MaterialTheme.typography.bodyMedium)
                 Text(stringResource(R.string.about_summary), style = MaterialTheme.typography.bodyMedium)
