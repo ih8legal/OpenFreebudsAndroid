@@ -42,8 +42,24 @@ jobs:
             echo "No DEBUG_KEYSTORE_B64 secret; using a throwaway debug key."
           fi
 
+      # Robolectric downloads its Android runtime from Maven Central at test time, and Maven Central
+      # sometimes answers HTTP 429 to shared CI runners. Cache the download and retry, so a rate limit
+      # does not fail the build (and any pull request built from it).
+      - name: Cache Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       - name: Unit tests
-        run: ./gradlew :app:testDebugUnitTest --stacktrace
+        run: |
+          for attempt in 1 2 3; do
+            ./gradlew :app:testDebugUnitTest --stacktrace && exit 0
+            echo "Unit tests failed (attempt $attempt of 3)."
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 45))
+          done
+          exit 1
 
       - name: Build debug APK
         env:
