@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Full-bleed case: darker cavity above the lid line, off-white front below. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#DEDDDA"
+        android:pathData="M0,0h108v55.33h-108z" />
+    <path
+        android:fillColor="#F6F5F4"
+        android:pathData="M0,55.33h108v52.67h-108z" />
+</vector>
