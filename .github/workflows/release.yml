@@ -73,12 +73,26 @@ jobs:
           base64 -d "$RUNNER_TEMP/release.b64" > "$RUNNER_TEMP/release.p12"
           echo "RELEASE_STORE_FILE=$RUNNER_TEMP/release.p12" >> "$GITHUB_ENV"
 
+      - name: Cache Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-
+
       - name: Test and build
         env:
           RELEASE_STORE_PASSWORD: ${{ secrets.DEBUG_STORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.DEBUG_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.DEBUG_KEY_PASSWORD }}
-        run: ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease --stacktrace
+        run: |
+          # Maven Central sometimes rate-limits (HTTP 429) the download Robolectric does during tests.
+          for attempt in 1 2 3; do
+            ./gradlew :app:testDebugUnitTest :app:assembleRelease :app:bundleRelease --stacktrace && exit 0
+            echo "Build failed (attempt $attempt of 3)."
+            [ "$attempt" -lt 3 ] && sleep $((attempt * 45))
+          done
+          exit 1
 
       - name: Collect files
         id: files
