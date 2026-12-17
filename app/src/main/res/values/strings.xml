@@ -203,6 +203,7 @@
     <string name="widget_connected_updated">Connected · %1$s</string>
     <string name="widget_last_seen">Last seen %1$s</string>
     <string name="widget_refresh">Refresh</string>
+    <string name="widget_mode_cancel">Cancel</string>
     <string name="cycle_all">Cancellation, awareness, off</string>
     <string name="cycle_cancel_aware">Cancellation and awareness</string>
     <string name="cycle_cancel_off">Cancellation and off</string>

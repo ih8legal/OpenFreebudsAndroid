@@ -32,9 +32,9 @@ reverse-engineered protocol as the desktop application.
 </div>
 
 <div align="center">
-<img src="docs/screenshots/widget.png" width="520" alt="Home screen widget showing left, right and case battery and the noise cancellation modes" />
+<img src="docs/screenshots/widget.png" width="520" alt="Home screen widget with battery rings for left, right and case and three noise cancellation buttons" />
 <br />
-<sub>Home screen widget: battery of both earbuds and the case, and one tap to change the noise cancellation mode.</sub>
+<sub>Home screen widget (illustration): battery rings for both earbuds and the case, and one tap to change the noise cancellation mode. Colours follow Material You.</sub>
 </div>
 
 ## Features

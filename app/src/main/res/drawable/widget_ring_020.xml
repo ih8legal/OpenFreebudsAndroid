@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Battery ring 20%: Material 3 circular progress look (round caps, gap before the track). Generated. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="64dp"
+    android:height="64dp"
+    android:viewportWidth="64"
+    android:viewportHeight="64">
+    <path android:pathData="M57.68,36.07 A26,26 0 1 1 20.20,8.83" android:strokeColor="@color/widget_ring_track" android:strokeWidth="6" android:strokeLineCap="round"/>
+    <path android:pathData="M32.00,6.00 A26,26 0 0 1 56.73,23.97" android:strokeColor="@color/widget_ring_low" android:strokeWidth="6" android:strokeLineCap="round"/>
+</vector>

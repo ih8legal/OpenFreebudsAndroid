@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Picks the ring for a battery percentage: ImageView.setImageLevel(percent). -->
+<level-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:minLevel="0" android:maxLevel="2" android:drawable="@drawable/widget_ring_000" />
+    <item android:minLevel="3" android:maxLevel="7" android:drawable="@drawable/widget_ring_005" />
+    <item android:minLevel="8" android:maxLevel="12" android:drawable="@drawable/widget_ring_010" />
+    <item android:minLevel="13" android:maxLevel="17" android:drawable="@drawable/widget_ring_015" />
+    <item android:minLevel="18" android:maxLevel="22" android:drawable="@drawable/widget_ring_020" />
+    <item android:minLevel="23" android:maxLevel="27" android:drawable="@drawable/widget_ring_025" />
+    <item android:minLevel="28" android:maxLevel="32" android:drawable="@drawable/widget_ring_030" />
+    <item android:minLevel="33" android:maxLevel="37" android:drawable="@drawable/widget_ring_035" />
+    <item android:minLevel="38" android:maxLevel="42" android:drawable="@drawable/widget_ring_040" />
+    <item android:minLevel="43" android:maxLevel="47" android:drawable="@drawable/widget_ring_045" />
+    <item android:minLevel="48" android:maxLevel="52" android:drawable="@drawable/widget_ring_050" />
+    <item android:minLevel="53" android:maxLevel="57" android:drawable="@drawable/widget_ring_055" />
+    <item android:minLevel="58" android:maxLevel="62" android:drawable="@drawable/widget_ring_060" />
+    <item android:minLevel="63" android:maxLevel="67" android:drawable="@drawable/widget_ring_065" />
+    <item android:minLevel="68" android:maxLevel="72" android:drawable="@drawable/widget_ring_070" />
+    <item android:minLevel="73" android:maxLevel="77" android:drawable="@drawable/widget_ring_075" />
+    <item android:minLevel="78" android:maxLevel="82" android:drawable="@drawable/widget_ring_080" />
+    <item android:minLevel="83" android:maxLevel="87" android:drawable="@drawable/widget_ring_085" />
+    <item android:minLevel="88" android:maxLevel="92" android:drawable="@drawable/widget_ring_090" />
+    <item android:minLevel="93" android:maxLevel="97" android:drawable="@drawable/widget_ring_095" />
+    <item android:minLevel="98" android:maxLevel="100" android:drawable="@drawable/widget_ring_100" />
+</level-list>

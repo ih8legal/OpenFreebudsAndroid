@@ -34,6 +34,12 @@ class WidgetTest {
         assertEquals("62%", text(root, R.id.widget_case))
         assertEquals("Buds", text(root, R.id.widget_title))
         assertEquals("Connected", text(root, R.id.widget_status))
+        // The ring follows the percentage, and only the active mode shows its highlighted chip.
+        assertEquals(85, root.findViewById<android.widget.ImageView>(R.id.widget_left_ring).drawable.level)
+        assertEquals(62, root.findViewById<android.widget.ImageView>(R.id.widget_case_ring).drawable.level)
+        assertEquals(android.view.View.VISIBLE, root.findViewById<android.view.View>(R.id.widget_mode_aware_sel).visibility)
+        assertEquals(android.view.View.GONE, root.findViewById<android.view.View>(R.id.widget_mode_cancel_sel).visibility)
+        assertEquals(android.view.View.VISIBLE, root.findViewById<android.view.View>(R.id.widget_mode_cancel_unsel).visibility)
     }
 
     @Test

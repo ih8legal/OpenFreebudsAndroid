@@ -11,48 +11,83 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:layout_marginEnd="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/widget_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/widget_label"
+                    android:textColor="@color/widget_on_surface"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_status"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="@string/widget_connected"
+                    android:textColor="@color/widget_on_surface_variant"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/widget_refresh"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:contentDescription="@string/widget_refresh"
+                android:padding="8dp"
+                android:src="@drawable/ic_widget_refresh" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginEnd="16dp"
             android:layout_weight="1"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_title"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/widget_label"
-                android:textColor="@color/widget_text"
-                android:textSize="15sp"
-                android:textStyle="bold" />
+            <FrameLayout
+                android:layout_width="60dp"
+                android:layout_height="60dp">
 
-            <TextView
-                android:id="@+id/widget_status"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/widget_connected"
-                android:textColor="@color/widget_text_dim"
-                android:textSize="12sp" />
-        </LinearLayout>
+                <ImageView
+                    android:id="@+id/widget_left_ring"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ring_levels" />
 
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <TextView
-                android:id="@+id/widget_left"
-                style="@style/WidgetValue"
-                android:text="85%" />
+                <TextView
+                    android:id="@+id/widget_left"
+                    style="@style/WidgetPercent"
+                    android:text="92%" />
+            </FrameLayout>
 
             <TextView
                 android:id="@+id/widget_left_label"
@@ -60,75 +95,222 @@
                 android:text="@string/battery_left" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/widget_right_col"
-            android:layout_width="wrap_content"
+        <LinearLayout android:id="@+id/widget_right_col"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:gravity="center"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_right"
-                style="@style/WidgetValue"
-                android:text="84%" />
+            <FrameLayout
+                android:layout_width="60dp"
+                android:layout_height="60dp">
+
+                <ImageView
+                    android:id="@+id/widget_right_ring"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ring_levels" />
+
+                <TextView
+                    android:id="@+id/widget_right"
+                    style="@style/WidgetPercent"
+                    android:text="92%" />
+            </FrameLayout>
 
             <TextView
+                android:id="@+id/widget_right_label"
                 style="@style/WidgetLabel"
                 android:text="@string/battery_right" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/widget_case_col"
-            android:layout_width="wrap_content"
+        <LinearLayout android:id="@+id/widget_case_col"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="14dp"
-            android:gravity="center"
+            android:layout_weight="1"
+            android:gravity="center_horizontal"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_case"
-                style="@style/WidgetValue"
-                android:text="62%" />
+            <FrameLayout
+                android:layout_width="60dp"
+                android:layout_height="60dp">
+
+                <ImageView
+                    android:id="@+id/widget_case_ring"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_ring_levels" />
+
+                <TextView
+                    android:id="@+id/widget_case"
+                    style="@style/WidgetPercent"
+                    android:text="92%" />
+            </FrameLayout>
 
             <TextView
+                android:id="@+id/widget_case_label"
                 style="@style/WidgetLabel"
                 android:text="@string/battery_case" />
         </LinearLayout>
-
-        <ImageView
-            android:id="@+id/widget_refresh"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="6dp"
-            android:contentDescription="@string/widget_refresh"
-            android:padding="8dp"
-            android:src="@drawable/ic_widget_refresh" />
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="40dp"
+        android:layout_height="44dp"
         android:layout_marginTop="8dp"
         android:orientation="horizontal">
 
-        <TextView
+        <FrameLayout
             android:id="@+id/widget_mode_cancel"
-            style="@style/WidgetChip"
-            android:layout_marginEnd="6dp"
-            android:background="@drawable/widget_chip_selected"
-            android:text="@string/anc_cancel"
-            android:textColor="@color/widget_on_accent" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp">
 
-        <TextView
+            <LinearLayout
+                android:id="@+id/widget_mode_cancel_unsel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_chip_bg"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_mode_cancel" />
+
+                <TextView
+                    style="@style/WidgetChipText"
+                    android:text="@string/widget_mode_cancel"
+                    android:textColor="@color/widget_on_secondary_container" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_mode_cancel_sel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_chip_active_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="visible">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_mode_cancel_sel" />
+
+                <TextView
+                    style="@style/WidgetChipText"
+                    android:text="@string/widget_mode_cancel"
+                    android:textColor="@color/widget_on_primary" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/widget_mode_aware"
-            style="@style/WidgetChip"
-            android:layout_marginEnd="6dp"
-            android:text="@string/anc_aware" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp">
 
-        <TextView
+            <LinearLayout
+                android:id="@+id/widget_mode_aware_unsel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_chip_bg"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_mode_aware" />
+
+                <TextView
+                    style="@style/WidgetChipText"
+                    android:text="@string/anc_aware"
+                    android:textColor="@color/widget_on_secondary_container" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_mode_aware_sel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_chip_active_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_mode_aware_sel" />
+
+                <TextView
+                    style="@style/WidgetChipText"
+                    android:text="@string/anc_aware"
+                    android:textColor="@color/widget_on_primary" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <FrameLayout
             android:id="@+id/widget_mode_off"
-            style="@style/WidgetChip"
-            android:text="@string/anc_off" />
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_marginStart="3dp"
+            android:layout_marginEnd="3dp">
+
+            <LinearLayout
+                android:id="@+id/widget_mode_off_unsel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_chip_bg"
+                android:gravity="center"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_mode_off" />
+
+                <TextView
+                    style="@style/WidgetChipText"
+                    android:text="@string/anc_off"
+                    android:textColor="@color/widget_on_secondary_container" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/widget_mode_off_sel"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/widget_chip_active_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/widget_mode_off_sel" />
+
+                <TextView
+                    style="@style/WidgetChipText"
+                    android:text="@string/anc_off"
+                    android:textColor="@color/widget_on_primary" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 </LinearLayout>

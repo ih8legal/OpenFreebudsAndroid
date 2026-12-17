@@ -1,9 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="widget_bg">#F2F4F6</color>
-    <color name="widget_chip">#DCE1E5</color>
-    <color name="widget_accent">#37474F</color>
-    <color name="widget_on_accent">#FFFFFF</color>
-    <color name="widget_text">#1B1F22</color>
-    <color name="widget_text_dim">#5B646B</color>
+    <color name="widget_surface">#FDFBFF</color>
+    <color name="widget_on_surface">#1B1B1F</color>
+    <color name="widget_on_surface_variant">#46464F</color>
+    <color name="widget_primary">#4059A9</color>
+    <color name="widget_on_primary">#FFFFFF</color>
+    <color name="widget_secondary_container">#DCE2F9</color>
+    <color name="widget_on_secondary_container">#141B2C</color>
+    <color name="widget_ring">#4059A9</color>
+    <color name="widget_ring_track">#DCE2F9</color>
+    <color name="widget_ring_low">#BA1A1A</color>
 </resources>

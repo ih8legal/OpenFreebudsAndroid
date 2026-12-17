@@ -13,15 +13,20 @@ import io.github.ih8legal.openfreebuds.device.AncMode
 
 /** Builds the widget's [RemoteViews] from a [WidgetSnapshot]. */
 object WidgetViews {
-    private data class ModeButton(val mode: Int, val viewId: Int)
+    private data class ModeButton(val mode: Int, val container: Int, val selected: Int, val normal: Int)
 
     private val buttons =
         listOf(
-            ModeButton(AncMode.CANCEL, R.id.widget_mode_cancel),
-            ModeButton(AncMode.AWARE, R.id.widget_mode_aware),
-            ModeButton(AncMode.OFF, R.id.widget_mode_off),
+            ModeButton(AncMode.CANCEL, R.id.widget_mode_cancel, R.id.widget_mode_cancel_sel, R.id.widget_mode_cancel_unsel),
+            ModeButton(AncMode.AWARE, R.id.widget_mode_aware, R.id.widget_mode_aware_sel, R.id.widget_mode_aware_unsel),
+            ModeButton(AncMode.OFF, R.id.widget_mode_off, R.id.widget_mode_off_sel, R.id.widget_mode_off_unsel),
         )
 
+    /**
+     * Every colour comes from layout and drawable resources (Material You roles in `widget_colors.xml`), never
+     * from a value resolved here, so the widget follows dark mode and wallpaper colour changes by itself.
+     * The selected mode is shown by toggling between two prepared chip variants.
+     */
     fun build(context: Context, s: WidgetSnapshot, now: Long = System.currentTimeMillis()): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_anc)
         val reachable = s.link != WidgetLink.DISCONNECTED
@@ -30,30 +35,23 @@ object WidgetViews {
         views.setTextViewText(R.id.widget_status, statusText(context, s, now))
 
         val hasParts = s.left != null || s.right != null || s.case != null
-        views.setTextViewText(R.id.widget_left, percent(if (hasParts) s.left else s.global))
-        views.setTextViewText(R.id.widget_right, percent(s.right))
-        views.setTextViewText(R.id.widget_case, percent(s.case))
+        ring(views, R.id.widget_left, R.id.widget_left_ring, if (hasParts) s.left else s.global)
+        ring(views, R.id.widget_right, R.id.widget_right_ring, s.right)
+        ring(views, R.id.widget_case, R.id.widget_case_ring, s.case)
         views.setTextViewText(
             R.id.widget_left_label,
             context.getString(if (hasParts) R.string.battery_left else R.string.battery_overall),
         )
-        // Without separate left/right values (single battery value) only one column makes sense.
+        // Without separate left/right values (single battery value) only one ring makes sense.
         val partsVisibility = if (hasParts) View.VISIBLE else View.GONE
         views.setViewVisibility(R.id.widget_right_col, partsVisibility)
         views.setViewVisibility(R.id.widget_case_col, partsVisibility)
 
         for (b in buttons) {
             val selected = s.ancMode == b.mode
-            views.setInt(
-                b.viewId,
-                "setBackgroundResource",
-                if (selected) R.drawable.widget_chip_selected else R.drawable.widget_chip,
-            )
-            views.setTextColor(
-                b.viewId,
-                context.getColor(if (selected) R.color.widget_on_accent else R.color.widget_text),
-            )
-            views.setOnClickPendingIntent(b.viewId, broadcast(context, AncWidgetProvider.ACTION_SET_MODE, b.mode))
+            views.setViewVisibility(b.selected, if (selected) View.VISIBLE else View.GONE)
+            views.setViewVisibility(b.normal, if (selected) View.GONE else View.VISIBLE)
+            views.setOnClickPendingIntent(b.container, broadcast(context, AncWidgetProvider.ACTION_SET_MODE, b.mode))
         }
         views.setOnClickPendingIntent(R.id.widget_refresh, broadcast(context, AncWidgetProvider.ACTION_REFRESH, -1))
         views.setOnClickPendingIntent(R.id.widget_info, openApp(context))
@@ -61,6 +59,11 @@ object WidgetViews {
         // Stale values are still shown, just dimmed so nobody mistakes them for live ones.
         views.setFloat(R.id.widget_info, "setAlpha", if (reachable) 1f else 0.55f)
         return views
+    }
+
+    private fun ring(views: RemoteViews, textId: Int, ringId: Int, value: Int?) {
+        views.setTextViewText(textId, percent(value))
+        views.setInt(ringId, "setImageLevel", (value ?: 0).coerceIn(0, 100))
     }
 
     internal fun percent(value: Int?): String = if (value == null) "–" else "$value%"

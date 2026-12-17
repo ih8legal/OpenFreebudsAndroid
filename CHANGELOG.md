@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Widget redesign: Material 3 style battery rings (round caps, gap before the track) and mode chips, with every colour taken from Material You roles so it follows the wallpaper and dark mode. 4x3 size.
+
 - Widget: shows "Connected" while the earbuds are connected to the phone (it used to read as disconnected as soon as the short control connection closed), keeps the control connection open for 20 seconds after a tap, and gives the name more room. Real screenshot as the widget preview in launcher pickers.
 
 - The weekly upstream sync pull request now merges itself once the build passes, when only device documentation changed.
