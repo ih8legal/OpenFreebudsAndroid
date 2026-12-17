@@ -4,7 +4,13 @@ import android.content.Context
 import io.github.ih8legal.openfreebuds.device.Battery
 import io.github.ih8legal.openfreebuds.device.DeviceState
 
-enum class WidgetLink { CONNECTED, CONNECTING, DISCONNECTED }
+/**
+ * CONNECTED: our control connection is open and the values are live.
+ * ONLINE: the earbuds are connected to the phone but our control connection is closed (it is only open
+ * for a short while after the app, tile or widget used it); the values are the last ones read.
+ * OFFLINE: the earbuds are not connected to the phone.
+ */
+enum class WidgetLink { CONNECTED, ONLINE, CONNECTING, DISCONNECTED }
 
 /**
  * What the home screen widget shows. It is persisted so the widget keeps showing the last known values

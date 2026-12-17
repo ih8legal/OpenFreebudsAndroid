@@ -45,6 +45,14 @@ class WidgetTest {
     }
 
     @Test
+    fun earbudsOnPhoneButSessionClosedStillReadsAsConnected() {
+        val snap = WidgetSnapshot(link = WidgetLink.ONLINE, left = 50, seenAt = 1_000_000L)
+        val root = WidgetViews.build(context, snap, now = 1_000_000L + 5 * 60_000L).apply(context, FrameLayout(context))
+        assertEquals(true, text(root, R.id.widget_status).startsWith("Connected"))
+        assertEquals("50%", text(root, R.id.widget_left))
+    }
+
+    @Test
     fun snapshotKeepsLastKnownValuesAndRoundTrips() {
         val first = WidgetSnapshot().withDeviceState("Buds", DeviceState(battery = Battery(left = 80, right = 81, case = 70), anc = Anc(AncMode.CANCEL, null, emptyList())), 10)
         val second = first.withDeviceState(null, DeviceState(battery = Battery(left = 79)), 20)

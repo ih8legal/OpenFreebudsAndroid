@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Widget: shows "Connected" while the earbuds are connected to the phone (it used to read as disconnected as soon as the short control connection closed), keeps the control connection open for 20 seconds after a tap, and gives the name more room. Real screenshot as the widget preview in launcher pickers.
+
 - The weekly upstream sync pull request now merges itself once the build passes, when only device documentation changed.
 
 - New launcher icon: the original OpenFreebuds logo redrawn with a round case. The adaptive icon is full-bleed (cavity and case front as the background, earbuds on top) so it fills every launcher mask, and has a themed-icon layer. Source in `docs/logo.svg`.

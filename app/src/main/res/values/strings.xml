@@ -200,6 +200,7 @@
     <string name="widget_label">OpenFreebuds</string>
     <string name="widget_description">Earbud battery levels and noise cancellation mode</string>
     <string name="widget_connected">Connected</string>
+    <string name="widget_connected_updated">Connected · %1$s</string>
     <string name="widget_last_seen">Last seen %1$s</string>
     <string name="widget_refresh">Refresh</string>
     <string name="cycle_all">Cancellation, awareness, off</string>

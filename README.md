@@ -31,6 +31,12 @@ reverse-engineered protocol as the desktop application.
 <sub>Quick Settings tile: tap to switch noise cancellation; the subtitle shows left, right and case battery.</sub>
 </div>
 
+<div align="center">
+<img src="docs/screenshots/widget.png" width="520" alt="Home screen widget showing left, right and case battery and the noise cancellation modes" />
+<br />
+<sub>Home screen widget: battery of both earbuds and the case, and one tap to change the noise cancellation mode.</sub>
+</div>
+
 ## Features
 
 Everything lives on one scrolling page; controls stay visible but greyed out while the earbuds are not

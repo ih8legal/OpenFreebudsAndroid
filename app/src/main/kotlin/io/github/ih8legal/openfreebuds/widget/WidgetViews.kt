@@ -24,7 +24,7 @@ object WidgetViews {
 
     fun build(context: Context, s: WidgetSnapshot, now: Long = System.currentTimeMillis()): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_anc)
-        val live = s.link == WidgetLink.CONNECTED
+        val reachable = s.link != WidgetLink.DISCONNECTED
 
         views.setTextViewText(R.id.widget_title, s.deviceName ?: context.getString(R.string.app_name))
         views.setTextViewText(R.id.widget_status, statusText(context, s, now))
@@ -59,7 +59,7 @@ object WidgetViews {
         views.setOnClickPendingIntent(R.id.widget_info, openApp(context))
 
         // Stale values are still shown, just dimmed so nobody mistakes them for live ones.
-        views.setFloat(R.id.widget_info, "setAlpha", if (live) 1f else 0.55f)
+        views.setFloat(R.id.widget_info, "setAlpha", if (reachable) 1f else 0.55f)
         return views
     }
 
@@ -70,6 +70,12 @@ object WidgetViews {
             s.link == WidgetLink.CONNECTING -> context.getString(R.string.tile_connecting)
             s.link == WidgetLink.CONNECTED && s.charging -> context.getString(R.string.battery_charging)
             s.link == WidgetLink.CONNECTED -> context.getString(R.string.widget_connected)
+            s.link == WidgetLink.ONLINE && s.seenAt > 0 ->
+                context.getString(
+                    R.string.widget_connected_updated,
+                    DateUtils.getRelativeTimeSpanString(s.seenAt, now, DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE),
+                )
+            s.link == WidgetLink.ONLINE -> context.getString(R.string.widget_connected)
             s.seenAt > 0 ->
                 context.getString(
                     R.string.widget_last_seen,

@@ -60,6 +60,14 @@ class ConnectionManager(context: Context) {
     private val connectedAddresses: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
     private var receiverRegistered = false
 
+    private val mutablePhoneLink = MutableStateFlow<Boolean?>(null)
+
+    /**
+     * Whether Android says the chosen earbuds are connected to this phone (audio link), independent of
+     * our own control connection. Null until a Bluetooth event or [earbudsConnectedToPhone] has told us.
+     */
+    val phoneLink: StateFlow<Boolean?> = mutablePhoneLink.asStateFlow()
+
     private val linkReceiver =
         object : android.content.BroadcastReceiver() {
             override fun onReceive(context: Context, intent: android.content.Intent) {
@@ -76,6 +84,7 @@ class ConnectionManager(context: Context) {
                     BluetoothAdapter.ACTION_STATE_CHANGED -> {
                         if (intent.getIntExtra(BluetoothAdapter.EXTRA_STATE, -1) == BluetoothAdapter.STATE_OFF) {
                             connectedAddresses.clear()
+                            mutablePhoneLink.value = false
                             selectedDevice()?.address?.let { onLinkEvent(it, false) }
                         }
                     }
@@ -172,7 +181,20 @@ class ConnectionManager(context: Context) {
             // The earbuds left (or went into the case): whatever we knew about wearing them is out of date.
             InEarCache.clear(address)
         }
+        if (address == selectedDevice()?.address) mutablePhoneLink.value = connected
         onLinkEvent(address, connected)
+    }
+
+    /** Start tracking Bluetooth connect/disconnect events without opening a connection. */
+    fun startListening() = registerReceiver()
+
+    /** Ask Android whether the chosen earbuds are connected to this phone; null if that cannot be told. */
+    suspend fun earbudsConnectedToPhone(): Boolean? {
+        if (!hasPermission()) return null
+        val bt = adapter ?: return null
+        if (!bt.isEnabled) return false.also { mutablePhoneLink.value = false }
+        val target = selectedDevice() ?: return null
+        return isDeviceConnected(target.address).also { mutablePhoneLink.value = it }
     }
 
     /** React to the selected earbuds appearing or disappearing: connect when they show up, stop when they leave. */
