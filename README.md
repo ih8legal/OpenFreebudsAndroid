@@ -8,6 +8,10 @@ An Android port of [OpenFreebuds](https://github.com/melianmiko/OpenFreebuds), w
 native Material 3 (Material You) interface. It talks to the earbuds over Bluetooth Classic using the same
 reverse-engineered protocol as the desktop application.
 
+> **Unofficial port.** This project is independent: it is not affiliated with, endorsed by or maintained by
+> MelianMiko or the OpenFreebuds project, nor by HUAWEI or HONOR. Problems with this app belong in
+> [this repository's issues](../../issues), not upstream's.
+
 <table align="center">
   <tr>
     <td align="center"><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Connected: earbuds card, battery, noise cancellation and Quick Settings tile options" /></td>

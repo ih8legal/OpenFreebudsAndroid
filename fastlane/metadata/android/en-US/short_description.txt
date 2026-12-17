@@ -1,1 +1,1 @@
-Control HUAWEI and HONOR earbuds: noise cancellation, gestures, equalizer
+Unofficial OpenFreebuds port: ANC, gestures, EQ for HUAWEI and HONOR earbuds

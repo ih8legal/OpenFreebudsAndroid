@@ -16,4 +16,4 @@ Pair your earbuds in the system Bluetooth settings first. The app only connects 
 <b>Supported devices</b>
 Same list as OpenFreebuds, including FreeBuds Pro, Pro 2, Pro 3, Pro 4, Pro 5, FreeBuds 3, 4i, 5i, 6i, SE, SE 2, Studio, FreeClip, FreeClip 2, FreeLace Pro and HONOR Earbuds. Models marked untested upstream are untested here too.
 
-This is an unofficial project. HUAWEI and HONOR are trademarks of their owners and are not affiliated with it. Free software under the GPL-3.0-or-later; based on OpenFreebuds by MelianMiko.
+This is an unofficial, independent port. It is not affiliated with or endorsed by the OpenFreebuds project, HUAWEI or HONOR; those names are trademarks of their owners. Free software under the GPL-3.0-or-later; based on OpenFreebuds by MelianMiko.

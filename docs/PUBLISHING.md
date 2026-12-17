@@ -67,9 +67,15 @@ releases, so the `release.yml` output is all it needs.
 - Keep "HUAWEI"/"HONOR" out of the app title and make clear in the description that the app is unofficial.
 - GPL-3.0 allows free distribution on Play; as a derivative of OpenFreebuds, ask MelianMiko to confirm.
 
-## Upstream permission
+## Upstream relationship
 
-The name and icon are OpenFreebuds'. Before publishing, get written agreement from MelianMiko (an issue on the
-upstream repo is enough) covering: the name, the logo, and distribution of this port on F-Droid and Google Play.
-If the answer is no, rename the app and replace the icon (`app/src/main/res`, `fastlane/.../images/icon.png`,
-`docs/logo.png`).
+This is published as an **unofficial, independent port**. The code is GPL-3.0-or-later, derived from OpenFreebuds,
+which the licence allows without asking. The name and logo are the open points: the upstream repository carries no
+separate trademark or asset licence, but they are still the original author's identity.
+
+- Everywhere users look (README, store description, About screen) the app says it is unofficial and unaffiliated.
+- The store title is "OpenFreebuds Android", not the bare upstream name.
+- If MelianMiko ever asks for the name or logo to be dropped, rename the app and replace the icon
+  (`app/src/main/res`, `fastlane/.../images/icon.png`, `docs/logo.png`) and release again.
+- Public contact points found for the author: the GitHub profile lists only a website (mmk.pw), a donation page and a
+  4PDA forum profile; no email or chat handle. Opening an issue on the upstream repository is the courtesy notice.
