@@ -102,8 +102,9 @@ Needs JDK 21 and the Android SDK. No Android Studio required.
 
 A weekly GitHub Action (`sync-upstream.yml`) refreshes the `upstream` branch and, when upstream's
 supported-devices documentation or Huawei driver changed, opens a pull request that imports `docs/devices`
-and lists upstream commits to review and any documented models that still lack a Kotlin profile. Merging and
-releasing stay manual, so nothing untested reaches users. Last imported upstream commit: see
+and lists upstream commits to review and any documented models that still lack a Kotlin profile. When only
+the documentation changed, the pull request merges itself once the build passes; a change to upstream's driver
+is left open for review. Releasing stays manual, so nothing untested reaches users. Last imported upstream commit: see
 [`UPSTREAM_SYNC`](UPSTREAM_SYNC).
 
 ## Credits

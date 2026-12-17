@@ -1,8 +1,10 @@
 name: Sync upstream devices
 
 # Mirrors melianmiko/OpenFreebuds into the `upstream` branch and opens a pull request when its
-# supported-devices documentation (or the Huawei driver) changed. Nothing is merged or released
-# automatically: new models still need a Kotlin profile.
+# supported-devices documentation (or the Huawei driver) changed. When only the documentation changed,
+# the PR is labelled `auto-merge` and automerge-sync.yml merges it once the build passes. A change to
+# the driver is left for a human, and nothing is released automatically: new models still need a Kotlin
+# profile.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -11,6 +13,7 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: write
 
 jobs:
   sync:
@@ -45,6 +48,11 @@ jobs:
           else
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           fi
+          if git diff --quiet "$LAST_SHA" "$NEW_SHA" -- openfreebuds/driver/huawei; then
+            echo "driver=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "driver=true" >> "$GITHUB_OUTPUT"
+          fi
 
       - name: Import documentation and build the report
         if: steps.changes.outputs.relevant == 'true'
@@ -55,6 +63,7 @@ jobs:
           echo "$NEW_SHA" > UPSTREAM_SYNC
 
       - name: Open pull request
+        id: pr
         if: steps.changes.outputs.relevant == 'true'
         uses: peter-evans/create-pull-request@v7
         with:
@@ -68,3 +77,23 @@ jobs:
             docs/devices
             UPSTREAM_SYNC
           delete-branch: true
+
+      # Pushes made with the default token do not start workflows, so start the build on the PR branch
+      # explicitly (workflow_dispatch is the exception to that rule).
+      - name: Run the build on the PR and mark it for auto-merge
+        if: steps.pr.outputs.pull-request-number != ''
+        env:
+          GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
+          PR: ${{ steps.pr.outputs.pull-request-number }}
+          DRIVER_CHANGED: ${{ steps.changes.outputs.driver }}
+        run: |
+          gh label create auto-merge --color 0e8a16 \
+            --description "Merged automatically once the build passes" --force || true
+          if [ "$DRIVER_CHANGED" = "false" ]; then
+            gh pr edit "$PR" --add-label auto-merge
+          else
+            echo "Upstream's Huawei driver changed: leaving PR #$PR for a manual review."
+            gh pr edit "$PR" --remove-label auto-merge || true
+          fi
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/build-apk.yml/dispatches" \
+            -f ref=sync/upstream-devices

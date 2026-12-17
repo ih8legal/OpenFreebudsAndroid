@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The weekly upstream sync pull request now merges itself once the build passes, when only device documentation changed.
+
 - New launcher icon: the original OpenFreebuds logo redrawn with a round case. The adaptive icon is full-bleed (cavity and case front as the background, earbuds on top) so it fills every launcher mask, and has a themed-icon layer. Source in `docs/logo.svg`.
 
 - Presented as an unofficial, independent port: notice in the README, About screen and store descriptions; store title is now "OpenFreebuds Android".
