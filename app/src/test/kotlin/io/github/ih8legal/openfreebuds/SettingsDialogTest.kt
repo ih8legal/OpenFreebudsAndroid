@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 class SettingsDialogTest {
     @get:Rule val rule = createComposeRule()
 
-    private fun count() = rule.onAllNodesWithText("Cancellation level on tap").fetchSemanticsNodes().size
+    private fun count() = rule.onAllNodesWithText("Noise cancelling level on tap").fetchSemanticsNodes().size
 
     private fun showSettings() {
         val app = RuntimeEnvironment.getApplication()
@@ -31,7 +31,7 @@ class SettingsDialogTest {
     private fun openDialog() {
         showSettings()
         assertEquals("no dialog before any click", 1, count())
-        rule.onNodeWithText("Cancellation level on tap").performClick()
+        rule.onNodeWithText("Noise cancelling level on tap").performClick()
         rule.waitForIdle()
         // Row title plus dialog title.
         assertEquals(2, count())
