@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Clearer noise control wording, following the upstream app ("Noise cancelling", "Awareness", "Off"): the old "Cancel" button label on the widget read like a dismiss action. Widget mode buttons now stack the icon above the label so the text has room.
+- Noise control wording: the widget's "Cancel" button, which read like a dismiss action, is now "Cancellation"; modes are "Cancellation", "Awareness" and "Off" everywhere. Widget mode buttons stack the icon above the label so the text has room.
 
 - Widget redesign: Material 3 style battery rings (round caps, gap before the track) and mode chips, with every colour taken from Material You roles so it follows the wallpaper and dark mode. 4x3 size.
 

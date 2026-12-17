@@ -55,7 +55,7 @@
     <string name="section_noise">Noise cancellation</string>
     <string name="section_noise_summary">Block out surroundings or let them in.</string>
     <string name="anc_off">Off</string>
-    <string name="anc_cancel">Noise cancelling</string>
+    <string name="anc_cancel">Cancellation</string>
     <string name="anc_aware">Awareness</string>
     <string name="level_comfort">Comfortable</string>
     <string name="level_normal">Normal</string>
@@ -112,11 +112,11 @@
     <string name="tap_action_change_volume">Change volume</string>
     <string name="tap_action_switch_device">Switch device</string>
     <string name="noise_control_disabled">Disabled</string>
-    <string name="noise_control_off_on">Off, noise cancelling</string>
-    <string name="noise_control_off_on_aw">Off, noise cancelling, awareness</string>
-    <string name="noise_control_on_aw">Noise cancelling, awareness</string>
+    <string name="noise_control_off_on">Off, cancellation</string>
+    <string name="noise_control_off_on_aw">Off, cancellation, awareness</string>
+    <string name="noise_control_on_aw">Cancellation, awareness</string>
     <string name="noise_control_off_aw">Off, awareness</string>
-    <string name="noise_control_off_an">Off, noise cancelling</string>
+    <string name="noise_control_off_an">Off, cancellation</string>
     <string name="action_unknown">Action %1$s</string>
     <string name="unknown_value">Unknown (%1$s)</string>
 
@@ -187,7 +187,7 @@
     <string name="settings_profile_auto">Detect from name</string>
     <string name="settings_tile">Quick Settings tile</string>
     <string name="settings_tile_cycle">Tap cycle</string>
-    <string name="settings_tile_level">Noise cancelling level on tap</string>
+    <string name="settings_tile_level">Cancellation level on tap</string>
     <string name="settings_tile_level_last">Last used</string>
     <string name="settings_add_tile">Add tile to Quick Settings</string>
     <string name="settings_add_tile_summary">Tap to switch noise cancellation modes without opening the app</string>
@@ -203,9 +203,9 @@
     <string name="widget_connected_updated">Connected · %1$s</string>
     <string name="widget_last_seen">Last seen %1$s</string>
     <string name="widget_refresh">Refresh</string>
-    <string name="cycle_all">Noise cancelling, awareness, off</string>
-    <string name="cycle_cancel_aware">Noise cancelling and awareness</string>
-    <string name="cycle_cancel_off">Noise cancelling and off</string>
+    <string name="cycle_all">Cancellation, awareness, off</string>
+    <string name="cycle_cancel_aware">Cancellation and awareness</string>
+    <string name="cycle_cancel_off">Cancellation and off</string>
     <string name="cycle_aware_off">Awareness and off</string>
 
 
