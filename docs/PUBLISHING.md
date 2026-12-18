@@ -6,16 +6,31 @@
 | --- | --- |
 | Build, unit tests, release (R8) build on every push | `build-apk.yml` |
 | Mirror of upstream in the `upstream` branch, weekly | `sync-upstream.yml` |
-| Import of upstream's `docs/devices` as a pull request, with a list of models that have no Kotlin profile | `sync-upstream.yml` |
-| Merge of that pull request once the build passes, only if just `docs/devices` and `UPSTREAM_SYNC` changed and upstream's driver did not | `sync-upstream.yml` (labels it `auto-merge`, starts the build) and `automerge-sync.yml` |
+| Import of upstream's `docs/devices` and regeneration of the Kotlin device profiles (`GeneratedProfiles.kt`) as a pull request | `sync-upstream.yml`, `.github/scripts/gen_profiles.py` |
+| Merge of that pull request once the build passes, only if every upstream driver translated, upstream's handlers did not change, and just `docs/devices`, `UPSTREAM_SYNC` and `GeneratedProfiles.kt` changed | `sync-upstream.yml` (labels it `auto-merge`, starts the build) and `automerge-sync.yml` |
+| Check that `GeneratedProfiles.kt` equals what the generator makes from the upstream commit in `UPSTREAM_SYNC`, and that no upstream driver lacks a profile | `build-apk.yml` |
 | Version bump, changelog roll, tag, signed APK and AAB, GitHub release | `release.yml` (run it from the Actions tab) |
 | F-Droid picks up new tags | after the app is accepted (`UpdateCheckMode: Tags`) |
 | IzzyOnDroid picks up new GitHub releases | after the app is accepted |
 | Google Play upload | `release.yml`, once enabled (below) |
 
-Deliberately **not** automatic: releasing, and merging a sync pull request that also touches upstream's
-driver. A new device only works once someone ports its profile into `DeviceProfile.kt`, and nothing should reach
-users untested. (A merged sync PR only changes documentation, so it never changes what the app does.)
+Deliberately **not** automatic: releasing, and merging a sync pull request that needs a human: upstream changed
+a handler, or a new driver uses a handler or option the generator does not know. Nothing should reach users
+untested, and a merged sync PR now *does* change what the app does (it can add or change a device profile), so
+the app only gets it with the next release you run.
+
+### When a sync pull request is left open ("needs a manual port")
+
+The pull request body lists what the generator could not translate. Either
+
+1. teach `.github/scripts/gen_profiles.py` the new handler or option (add it to `HANDLERS`, and port the handler
+   itself into `Handlers.kt` if it is new), run `python3 .github/scripts/gen_profiles.py --git-ref <sha> --write`,
+   and push to the PR branch; or
+2. port the one model by hand: write its `DeviceProfile` in `ManualProfiles.kt`, map its Bluetooth names there,
+   and add the upstream driver class name to `.github/scripts/manual_profiles.txt`.
+
+The build re-runs the generator on the commit in `UPSTREAM_SYNC` and fails until both agree. Handlers and options
+that need Kotlin code (like the FreeBuds 7 pinch gestures) always need this manual step first.
 
 ## One-time repository setup
 

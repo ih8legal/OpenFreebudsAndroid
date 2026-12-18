@@ -2,9 +2,10 @@ name: Sync upstream devices
 
 # Mirrors melianmiko/OpenFreebuds into the `upstream` branch and opens a pull request when its
 # supported-devices documentation (or the Huawei driver) changed. When only the documentation changed,
-# the PR is labelled `auto-merge` and automerge-sync.yml merges it once the build passes. A change to
-# the driver is left for a human, and nothing is released automatically: new models still need a Kotlin
-# profile.
+# the PR is labelled `auto-merge` and automerge-sync.yml merges it once the build passes. The Kotlin device
+# profiles are generated from upstream's per-model drivers (.github/scripts/gen_profiles.py) and ride along
+# in the same PR. A driver the generator cannot translate, or a change to upstream's handlers, is left
+# for a human. Nothing is released automatically.
 on:
   schedule:
     - cron: "17 5 * * 1"
@@ -48,18 +49,25 @@ jobs:
           else
             echo "relevant=true" >> "$GITHUB_OUTPUT"
           fi
-          if git diff --quiet "$LAST_SHA" "$NEW_SHA" -- openfreebuds/driver/huawei; then
+          # Handler behaviour (anything in the Huawei driver except the per-model profiles and tests) has to be
+          # ported by hand. Per-model changes are what the generator translates.
+          if git diff --quiet "$LAST_SHA" "$NEW_SHA" -- openfreebuds/driver/huawei \
+               ':(exclude)openfreebuds/driver/huawei/driver/per_model' ':(exclude)openfreebuds/driver/huawei/test'; then
             echo "driver=false" >> "$GITHUB_OUTPUT"
           else
             echo "driver=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Import documentation and build the report
+      - name: Import documentation, generate the device profiles and build the report
+        id: import
         if: steps.changes.outputs.relevant == 'true'
         run: |
           rm -rf docs/devices
           git checkout upstream/main -- docs/devices
-          python3 .github/scripts/upstream_report.py "$LAST_SHA" "$NEW_SHA" "$RUNNER_TEMP/pr-body.md"
+          python3 -m unittest discover -s .github/scripts
+          python3 .github/scripts/gen_profiles.py --git-ref "$NEW_SHA" --write \
+            --report "$RUNNER_TEMP/profiles-report.md" --github-output "$GITHUB_OUTPUT"
+          python3 .github/scripts/upstream_report.py "$LAST_SHA" "$NEW_SHA" "$RUNNER_TEMP/pr-body.md" "$RUNNER_TEMP/profiles-report.md"
           echo "$NEW_SHA" > UPSTREAM_SYNC
 
       - name: Open pull request
@@ -76,6 +84,7 @@ jobs:
           add-paths: |
             docs/devices
             UPSTREAM_SYNC
+            app/src/main/kotlin/io/github/ih8legal/openfreebuds/device/GeneratedProfiles.kt
           delete-branch: true
 
       # Pushes made with the default token do not start workflows, so start the build on the PR branch
@@ -86,13 +95,14 @@ jobs:
           GH_TOKEN: ${{ secrets.SYNC_TOKEN || github.token }}
           PR: ${{ steps.pr.outputs.pull-request-number }}
           DRIVER_CHANGED: ${{ steps.changes.outputs.driver }}
+          PROFILES_COMPLETE: ${{ steps.import.outputs.profiles_complete }}
         run: |
           gh label create auto-merge --color 0e8a16 \
             --description "Merged automatically once the build passes" --force || true
-          if [ "$DRIVER_CHANGED" = "false" ]; then
+          if [ "$DRIVER_CHANGED" = "false" ] && [ "$PROFILES_COMPLETE" = "true" ]; then
             gh pr edit "$PR" --add-label auto-merge
           else
-            echo "Upstream's Huawei driver changed: leaving PR #$PR for a manual review."
+            echo "Upstream's handlers changed or a driver needs a manual port: leaving PR #$PR for a manual review."
             gh pr edit "$PR" --remove-label auto-merge || true
           fi
           gh api -X POST "repos/${{ github.repository }}/actions/workflows/build-apk.yml/dispatches" \

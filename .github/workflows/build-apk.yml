@@ -17,6 +17,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # GeneratedProfiles.kt is produced from upstream's drivers at the commit recorded in UPSTREAM_SYNC.
+      # Re-generate it and fail if it differs, or if an upstream driver has no Kotlin profile yet.
+      - name: Device profiles match upstream
+        run: |
+          python3 -m unittest discover -s .github/scripts
+          git fetch --no-tags origin upstream || git fetch --no-tags https://github.com/melianmiko/OpenFreebuds.git main
+          sha=$(cat UPSTREAM_SYNC)
+          if ! git cat-file -e "$sha^{commit}" 2>/dev/null; then
+            git fetch --no-tags https://github.com/melianmiko/OpenFreebuds.git "$sha" || true
+          fi
+          if git cat-file -e "$sha^{commit}" 2>/dev/null; then
+            python3 .github/scripts/gen_profiles.py --git-ref "$sha" --check
+          else
+            echo "::warning::Upstream commit $sha is not available, skipping the device profile check."
+          fi
 
       - uses: actions/setup-java@v6
         with:

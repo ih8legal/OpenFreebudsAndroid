@@ -1,0 +1,2 @@
+# Upstream driver classes that are ported by hand in ManualProfiles.kt instead of being generated.
+# One class name per line (e.g. OfbDriverHuaweiNewModel). Normally empty.

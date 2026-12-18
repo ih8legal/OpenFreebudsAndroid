@@ -3,6 +3,7 @@ package io.github.ih8legal.openfreebuds
 import io.github.ih8legal.openfreebuds.device.ActionId
 import io.github.ih8legal.openfreebuds.device.Cmd
 import io.github.ih8legal.openfreebuds.device.EqualizerHandler
+import io.github.ih8legal.openfreebuds.device.GeneratedProfiles
 import io.github.ih8legal.openfreebuds.device.HuaweiSession
 import io.github.ih8legal.openfreebuds.device.PinchHandler
 import io.github.ih8legal.openfreebuds.device.Profiles
@@ -23,12 +24,12 @@ import org.junit.Test
 class FreeBuds7Test {
     @Test
     fun matchesBluetoothNames() {
-        assertEquals(Profiles.freeBuds7, Profiles.forBluetoothName("HUAWEI FreeBuds 7"))
-        assertEquals(Profiles.freeBuds7, Profiles.forBluetoothName("FreeBuds 7"))
-        assertEquals(Profiles.freeBuds7, Profiles.forBluetoothName("Alice's HUAWEI FreeBuds 7"))
-        assertTrue(Profiles.freeBuds7 in Profiles.all)
+        assertEquals(GeneratedProfiles.freeBuds7, Profiles.forBluetoothName("HUAWEI FreeBuds 7"))
+        assertEquals(GeneratedProfiles.freeBuds7, Profiles.forBluetoothName("FreeBuds 7"))
+        assertEquals(GeneratedProfiles.freeBuds7, Profiles.forBluetoothName("Alice's HUAWEI FreeBuds 7"))
+        assertTrue(GeneratedProfiles.freeBuds7 in Profiles.all)
         // The neighbours keep their own profiles.
-        assertEquals(Profiles.freeBuds6i, Profiles.forBluetoothName("HUAWEI FreeBuds 6i"))
+        assertEquals(GeneratedProfiles.freeBuds6i, Profiles.forBluetoothName("HUAWEI FreeBuds 6i"))
     }
 
     @Test
@@ -36,7 +37,7 @@ class FreeBuds7Test {
         runBlocking {
             val scope = CoroutineScope(Dispatchers.Default)
             val written = ArrayList<HuaweiPacket>()
-            val session = HuaweiSession(scope, Profiles.freeBuds7) { written += HuaweiPacket.fromBytes(it)!! }
+            val session = HuaweiSession(scope, GeneratedProfiles.freeBuds7) { written += HuaweiPacket.fromBytes(it)!! }
             session.handler<PinchHandler>()!!.init()
             assertEquals(2, session.state.value.actions[ActionId.PINCH_PLAY_PAUSE]!!.current)
             assertEquals(4, session.state.value.actions[ActionId.PINCH_NEXT]!!.current)
@@ -61,7 +62,7 @@ class FreeBuds7Test {
             val written = ArrayList<HuaweiPacket>()
             lateinit var session: HuaweiSession
             session =
-                HuaweiSession(scope, Profiles.freeBuds7) { bytes ->
+                HuaweiSession(scope, GeneratedProfiles.freeBuds7) { bytes ->
                     val packet = HuaweiPacket.fromBytes(bytes)!!
                     written += packet
                     if (packet.command == Cmd.DUAL_TAP_READ) {
@@ -98,7 +99,7 @@ class FreeBuds7Test {
             val written = ArrayList<String>()
             lateinit var session: HuaweiSession
             session =
-                HuaweiSession(scope, Profiles.freeBuds7) { bytes ->
+                HuaweiSession(scope, GeneratedProfiles.freeBuds7) { bytes ->
                     written += bytes.toHex()
                     when (HuaweiPacket.fromBytes(bytes)!!.command) {
                         Cmd.EQ_READ -> session.receive(HuaweiPacket.response(Cmd.EQ_READ, 2 to byteArrayOf(5)))

@@ -21,8 +21,11 @@ class EqualizerHandler(
     private val noRead: Boolean = false,
     private val customRows: Int = 10,
     private val customMax: Int = 3,
-    /** Presets the device only takes as one exact parameter list (id to params, sent in that order). */
-    private val rawPresets: Map<Int, List<Pair<Int, ByteArray>>> = emptyMap(),
+    /**
+     * Presets the device only takes as one exact frame captured from the official app (preset id to the
+     * frame as hex). Like upstream, the frame is sent as it is and no reply is awaited.
+     */
+    private val rawPresets: Map<Int, String> = emptyMap(),
     /** Don't offer the Symphony / Hi-Fi Live templates for new custom presets. */
     private val hideTemplates: Boolean = false,
 ) : Handler("config_eq") {
@@ -155,10 +158,17 @@ class EqualizerHandler(
         }
 
         val finalData = modeData
-        val raw = if (!create) rawPresets[modeId] else null
+        val raw =
+            if (create) {
+                null
+            } else {
+                rawPresets[modeId]?.let { hex ->
+                    HuaweiPacket.fromBytes(hex.hexToBytes()) ?: throw IllegalStateException("Invalid raw equalizer frame for preset $modeId")
+                }
+            }
         var packet =
             if (raw != null) {
-                HuaweiPacket.change(Cmd.EQ_WRITE, *raw.toTypedArray())
+                HuaweiPacket.changeNoWait(Cmd.EQ_WRITE, *raw.params.map { it.key to it.value }.toTypedArray())
             } else if (finalData != null) {
                 HuaweiPacket.change(Cmd.EQ_WRITE, *payload(modeId, modeLabel, finalData, 1))
             } else {

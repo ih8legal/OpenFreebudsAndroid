@@ -202,16 +202,6 @@ internal val DEFAULT_TAP_OPTIONS =
         0 to "tap_action_assistant",
     )
 
-/** Double tap options of the FreeBuds 3. */
-internal val FREEBUDS_3_TAP_OPTIONS =
-    linkedMapOf(
-        -1 to "tap_action_off",
-        0 to "tap_action_assistant",
-        1 to "tap_action_pause",
-        3 to "tap_action_switch_anc",
-        4 to "tap_action_next",
-    )
-
 private val CALL_OPTIONS = linkedMapOf(-1 to "tap_action_off", 0 to "tap_action_answer")
 
 private fun Map<Int, String>.toOptions() = map { ActionOption(it.key, it.value) }

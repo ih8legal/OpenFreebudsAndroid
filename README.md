@@ -73,8 +73,8 @@ Same list as OpenFreebuds, see [docs/devices](docs/devices). Models that are mar
 untested here too. Pair the earbuds in the system Bluetooth settings first.
 
 The list is imported from upstream automatically (see [Staying in sync with upstream](#staying-in-sync-with-upstream)).
-Documentation alone does not add a model: it also needs a profile in
-[`DeviceProfile.kt`](app/src/main/kotlin/io/github/ih8legal/openfreebuds/device/DeviceProfile.kt).
+Each model's profile (which features the app offers for it) is generated from upstream's per-model drivers into
+[`GeneratedProfiles.kt`](app/src/main/kotlin/io/github/ih8legal/openfreebuds/device/GeneratedProfiles.kt).
 
 ## Install
 
@@ -107,10 +107,11 @@ Needs JDK 21 and the Android SDK. No Android Studio required.
 ## Staying in sync with upstream
 
 A weekly GitHub Action (`sync-upstream.yml`) refreshes the `upstream` branch and, when upstream's
-supported-devices documentation or Huawei driver changed, opens a pull request that imports `docs/devices`
-and lists upstream commits to review and any documented models that still lack a Kotlin profile. When only
-the documentation changed, the pull request merges itself once the build passes; a change to upstream's driver
-is left open for review. Releasing stays manual, so nothing untested reaches users. Last imported upstream commit: see
+supported-devices documentation or Huawei drivers changed, opens a pull request that imports `docs/devices`
+and regenerates the device profiles (`.github/scripts/gen_profiles.py` translates upstream's Python
+`per_model` drivers into Kotlin). When every driver translates and upstream's handlers did not change, the pull
+request merges itself once the build passes. A driver the script does not understand, or a change to
+upstream's handlers, is left open for a manual port. Releasing stays manual, so nothing untested reaches users. Last imported upstream commit: see
 [`UPSTREAM_SYNC`](UPSTREAM_SYNC).
 
 ## Credits

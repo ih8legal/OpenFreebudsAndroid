@@ -3,6 +3,7 @@
 ## Unreleased
 
 - HUAWEI FreeBuds 7 is now supported, ported from upstream's driver: noise cancellation with levels, double tap (one linked setting for both earbuds), triple tap, long press, stem swipe, the new pinch gestures, auto pause, sound quality, low latency, the FreeBuds 7 equalizer presets (including Symphony, Movie, Podcast, Game and Sport) and dual connect. Until now only its documentation page had been imported by the upstream sync, so 1.0.0 did not recognise it.
+- Device profiles are now generated from upstream's per-model drivers (`.github/scripts/gen_profiles.py`, `GeneratedProfiles.kt`), so the weekly upstream sync pull request carries new and changed models along with their documentation, and merges itself when everything translates. A driver the script cannot translate is reported in the pull request and fails the build until it is ported by hand (`ManualProfiles.kt`).
 - A new test fails the build when a device document from upstream has no matching device profile, so the weekly upstream sync pull request is held for review instead of merging a device the app doesn't support.
 
 ## 1.0.0 (2026-12-17)

@@ -4,6 +4,7 @@ import io.github.ih8legal.openfreebuds.device.AncHandler
 import io.github.ih8legal.openfreebuds.device.AncMode
 import io.github.ih8legal.openfreebuds.device.CancelLevel
 import io.github.ih8legal.openfreebuds.device.Cmd
+import io.github.ih8legal.openfreebuds.device.GeneratedProfiles
 import io.github.ih8legal.openfreebuds.device.HuaweiSession
 import io.github.ih8legal.openfreebuds.device.InEarCache
 import io.github.ih8legal.openfreebuds.device.InEarHandler
@@ -97,7 +98,7 @@ class ProtocolTest {
             val written = ArrayList<String>()
             lateinit var session: HuaweiSession
             session =
-                HuaweiSession(scope, Profiles.freeBudsPro3) { bytes ->
+                HuaweiSession(scope, GeneratedProfiles.freeBudsPro3) { bytes ->
                     val hex = bytes.toHex()
                     written += hex
                     when (hex) {
@@ -123,15 +124,15 @@ class ProtocolTest {
 
     @Test
     fun profilesMatchBluetoothNames() {
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 3"))
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("huawei freebuds pro 3"))
-        assertEquals(Profiles.freeBudsPro2, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 2"))
-        assertEquals(Profiles.freeBudsPro, Profiles.forBluetoothName("HUAWEI FreeBuds Pro"))
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 3 (Alice)"))
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 4"))
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro4"))
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("FreeBuds Pro 4"))
-        assertEquals(Profiles.freeBudsPro3, Profiles.forBluetoothName("Alice's HUAWEI FreeBuds Pro 4"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 3"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("huawei freebuds pro 3"))
+        assertEquals(GeneratedProfiles.freeBudsPro2, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 2"))
+        assertEquals(GeneratedProfiles.freeBudsPro, Profiles.forBluetoothName("HUAWEI FreeBuds Pro"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 3 (Alice)"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro 4"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("HUAWEI FreeBuds Pro4"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("FreeBuds Pro 4"))
+        assertEquals(GeneratedProfiles.freeBudsPro3, Profiles.forBluetoothName("Alice's HUAWEI FreeBuds Pro 4"))
         assertNull(Profiles.forBluetoothName("Some Speaker"))
     }
 
@@ -140,7 +141,7 @@ class ProtocolTest {
     fun inEarHandlerReadsFourValuePackets() =
         runBlocking {
             val scope = CoroutineScope(Dispatchers.Default)
-            val session = HuaweiSession(scope, Profiles.freeBudsPro3) { }
+            val session = HuaweiSession(scope, GeneratedProfiles.freeBudsPro3) { }
             session.deviceAddress = "AA:BB:CC:DD:EE:FF"
             InEarCache.clear("AA:BB:CC:DD:EE:FF")
             val handler = session.handler<InEarHandler>()!!
@@ -168,7 +169,7 @@ class ProtocolTest {
             assertEquals(true, session.state.value.inEar)
 
             // A new session for the same device starts from the last known state instead of unknown.
-            val next = HuaweiSession(scope, Profiles.freeBudsPro3) { }
+            val next = HuaweiSession(scope, GeneratedProfiles.freeBudsPro3) { }
             next.deviceAddress = "AA:BB:CC:DD:EE:FF"
             next.handler<InEarHandler>()!!.init()
             assertEquals(1, next.state.value.earLeft)
