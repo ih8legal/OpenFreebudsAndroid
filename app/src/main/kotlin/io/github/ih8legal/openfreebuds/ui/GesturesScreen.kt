@@ -27,6 +27,7 @@ private val GROUPS: List<Pair<Int, List<ActionId>>> =
                 ActionId.NOISE_CYCLE_RIGHT,
                 ActionId.LONG_LEGACY,
             ),
+        R.string.group_pinch to listOf(ActionId.PINCH_PLAY_PAUSE, ActionId.PINCH_NEXT, ActionId.PINCH_PREV),
         R.string.group_other to listOf(ActionId.SWIPE, ActionId.POWER),
     )
 

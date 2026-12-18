@@ -14,15 +14,37 @@ class DeviceProfile(
 
 private val EQ_BASIC = mapOf(1 to "default", 2 to "hardbass", 3 to "treble")
 private val EQ_VOICES = mapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices")
+private const val EQ_SYMPHONY_ID = 0xC9
+private val EQ_FREEBUDS_7 =
+    linkedMapOf(
+        5 to "default", 9 to "voices", 2 to "hardbass", EQ_SYMPHONY_ID to "symphony",
+        13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport",
+    )
+
+/** Symphony is not a stored preset on the FreeBuds 7; the official app writes exactly these parameters. */
+private val EQ_SYMPHONY_PARAMS =
+    listOf(
+        1 to byteArrayOf(EQ_SYMPHONY_ID.toByte()),
+        2 to byteArrayOf(0x0A),
+        5 to byteArrayOf(0x01),
+        3 to byteArrayOf(0xFB.toByte(), 0x14, 0x1E, 0x0A, 0x00, 0x00, 0xE7.toByte(), 0xF6.toByte(), 0x0A, 0x00),
+        4 to "201".toByteArray(Charsets.US_ASCII),
+    )
 
 object Profiles {
     private fun anc(levels: Boolean = false, dynamic: Boolean = false, voice: Boolean = false) = AncHandler(levels, dynamic, voice)
 
-    private fun double(inCall: Boolean = false) =
-        TapHandler(ActionId.DOUBLE_LEFT, ActionId.DOUBLE_RIGHT, ActionId.DOUBLE_CALL, Cmd.DUAL_TAP_READ, Cmd.DUAL_TAP_WRITE, inCall)
+    private fun double(inCall: Boolean = false, linked: Boolean = false, knownOnly: Boolean = false) =
+        TapHandler(
+            ActionId.DOUBLE_LEFT, ActionId.DOUBLE_RIGHT, ActionId.DOUBLE_CALL, Cmd.DUAL_TAP_READ, Cmd.DUAL_TAP_WRITE,
+            inCall, linked = linked, knownOnly = knownOnly,
+        )
 
-    private fun triple() =
-        TapHandler(ActionId.TRIPLE_LEFT, ActionId.TRIPLE_RIGHT, ActionId.TRIPLE_CALL, Cmd.TRIPLE_TAP_READ, Cmd.TRIPLE_TAP_WRITE)
+    private fun triple(knownOnly: Boolean = false) =
+        TapHandler(
+            ActionId.TRIPLE_LEFT, ActionId.TRIPLE_RIGHT, ActionId.TRIPLE_CALL, Cmd.TRIPLE_TAP_READ, Cmd.TRIPLE_TAP_WRITE,
+            knownOnly = knownOnly,
+        )
 
     val freeBuds3 =
         DeviceProfile("freebuds_3", "HUAWEI FreeBuds 3", 1) {
@@ -64,6 +86,23 @@ object Profiles {
                 double(inCall = true), triple(), LongTapSplitHandler(right = true), SwipeHandler(),
                 AutoPauseHandler(), SoundQualityHandler(), LowLatencyHandler(),
                 EqualizerHandler(presets = EQ_VOICES, fakeBuiltIn = true, custom = true),
+                VoiceLanguageHandler(), DualConnectHandler(autoConnect = false),
+            )
+        }
+
+    val freeBuds7 =
+        DeviceProfile("freebuds_7", "HUAWEI FreeBuds 7", 1) {
+            listOf(
+                InfoHandler(), InEarHandler(), BatteryHandler(), anc(levels = true, dynamic = true),
+                double(inCall = true, linked = true, knownOnly = true), triple(knownOnly = true),
+                LongTapSplitHandler(right = true), SwipeHandler(), PinchHandler(), AutoPauseHandler(),
+                SoundQualityHandler(), LowLatencyHandler(),
+                EqualizerHandler(
+                    presets = EQ_FREEBUDS_7,
+                    custom = true,
+                    hideTemplates = true,
+                    rawPresets = mapOf(EQ_SYMPHONY_ID to EQ_SYMPHONY_PARAMS),
+                ),
                 VoiceLanguageHandler(), DualConnectHandler(autoConnect = false),
             )
         }
@@ -182,6 +221,7 @@ object Profiles {
             "HUAWEI FreeBuds 4i" to freeBuds4i,
             "HUAWEI FreeBuds 5i" to freeBuds5i,
             "HUAWEI FreeBuds 6i" to freeBuds6i,
+            "HUAWEI FreeBuds 7" to freeBuds7,
             "HUAWEI FreeBuds Pro" to freeBudsPro,
             "HUAWEI FreeBuds Pro 2" to freeBudsPro2,
             "HUAWEI FreeBuds Pro 3" to freeBudsPro3,
@@ -212,6 +252,9 @@ object Profiles {
                 if (name.startsWith("HUAWEI ")) put(norm(name.removePrefix("HUAWEI ")), profile)
             }
         }
+
+    /** True when [name] is a device name we know exactly (no fuzzy matching); used to check the device docs. */
+    fun knowsExactly(name: String): Boolean = byNormalizedName.containsKey(norm(name))
 
     /**
      * Match a Bluetooth name ignoring case, spaces and punctuation: exact first, then the longest known

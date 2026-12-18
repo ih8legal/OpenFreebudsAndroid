@@ -39,6 +39,9 @@ object Cmd {
     const val DUAL_CONNECT_EXECUTE = 0x2B33
     const val DUAL_CONNECT_CHANGE_EVENT = 0x2B36
 
+    const val PINCH_WRITE = 0x2B92
+    const val PINCH_READ = 0x2B93
+
     const val EQ_WRITE = 0x2B49
     const val EQ_READ = 0x2B4A
     const val LOW_LATENCY = 0x2B6C

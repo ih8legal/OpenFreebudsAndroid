@@ -5,6 +5,7 @@ suspend fun HuaweiSession.setAction(id: ActionId, code: Int) {
     when (id) {
         ActionId.SWIPE -> handler<SwipeHandler>()?.set(code)
         ActionId.POWER -> handler<PowerButtonHandler>()?.set(code)
+        ActionId.PINCH_PLAY_PAUSE, ActionId.PINCH_NEXT, ActionId.PINCH_PREV -> handler<PinchHandler>()?.set(id, code)
         ActionId.LONG_LEGACY -> handler<LongTapLegacyHandler>()?.set(code)
         ActionId.LONG_LEFT,
         ActionId.LONG_RIGHT,

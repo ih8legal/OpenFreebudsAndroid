@@ -233,6 +233,10 @@ class TapHandler(
     private val writeCommand: Int,
     private val inCall: Boolean = false,
     private val optionsMap: Map<Int, String> = DEFAULT_TAP_OPTIONS,
+    /** One setting shared by both earbuds: a write sets left and right together (FreeBuds 7). */
+    private val linked: Boolean = false,
+    /** Only offer actions we know, and don't wait for an ACK on writes (FreeBuds 7 often sends none). */
+    private val knownOnly: Boolean = false,
 ) : Handler("gesture_${left.name.lowercase()}") {
     override val commands = setOf(readCommand, writeCommand)
 
@@ -250,8 +254,10 @@ class TapHandler(
             if (available.isNotEmpty()) {
                 val seen = HashSet<String>()
                 available.map { it.toInt() }
+                    .filter { !knownOnly || it in optionsMap }
                     .map { ActionOption(it, optionsMap[it] ?: "code_$it") }
                     .filter { seen.add(it.key) }
+                    .ifEmpty { optionsMap.toOptions() }
             } else {
                 optionsMap.toOptions()
             }
@@ -270,9 +276,18 @@ class TapHandler(
                 call -> 4
                 else -> return
             }
-        send(HuaweiPacket.change(writeCommand, type to code))
-        val existing = currentAction(id, optionsMap.toOptions())
-        publishAction(existing.copy(current = code))
+        val params = if (linked && id != call) arrayOf(1 to code, 2 to code) else arrayOf(type to code)
+        send(
+            if (knownOnly) {
+                HuaweiPacket.changeNoWait(writeCommand, *params)
+            } else {
+                HuaweiPacket.change(writeCommand, *params)
+            },
+        )
+        val targets = if (linked && id != call) listOf(left, right) else listOf(id)
+        for (target in targets) {
+            publishAction(currentAction(target, optionsMap.toOptions()).copy(current = code))
+        }
     }
 }
 
@@ -413,6 +428,41 @@ class SwipeHandler : Handler("gesture_swipe") {
     suspend fun set(code: Int) {
         send(HuaweiPacket.change(Cmd.SWIPE_WRITE, 1 to code, 2 to code))
         publishAction(currentAction(ActionId.SWIPE, options.toOptions()).copy(current = code))
+    }
+}
+
+/**
+ * Pinch gestures on the stem (FreeBuds 7): once = play / pause, twice = next, three times = previous.
+ * The earbuds do not report these toggles, so the app shows the assumed state and only writes changes.
+ */
+class PinchHandler : Handler("gesture_pinch") {
+    override val commands = setOf(Cmd.PINCH_READ)
+    override val ignored = setOf(Cmd.PINCH_WRITE)
+
+    private class Slot(val index: Int, val enabledCode: Int, val key: String)
+
+    private val slots =
+        linkedMapOf(
+            ActionId.PINCH_PLAY_PAUSE to Slot(0, 2, "tap_action_pause"),
+            ActionId.PINCH_NEXT to Slot(1, 4, "tap_action_next"),
+            ActionId.PINCH_PREV to Slot(2, 3, "tap_action_prev"),
+        )
+
+    private fun options(slot: Slot) = listOf(ActionOption(slot.enabledCode, slot.key), ActionOption(-1, "tap_action_off"))
+
+    override suspend fun onInit() {
+        for ((id, slot) in slots) publishAction(ActionSetting(id, slot.enabledCode, options(slot)))
+    }
+
+    suspend fun set(id: ActionId, code: Int) {
+        val slot = slots[id] ?: return
+        val action = if (code == -1) 0xFF else slot.enabledCode
+        send(HuaweiPacket.changeNoWait(Cmd.PINCH_WRITE, 1 to slot.index, 2 to PINCH_CONTEXT_MEDIA, 3 to action, 4 to action))
+        publishAction(ActionSetting(id, if (code == -1) -1 else slot.enabledCode, options(slot)))
+    }
+
+    private companion object {
+        const val PINCH_CONTEXT_MEDIA = 0x02
     }
 }
 

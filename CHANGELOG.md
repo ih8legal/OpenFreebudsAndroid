@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- HUAWEI FreeBuds 7 is now supported, ported from upstream's driver: noise cancellation with levels, double tap (one linked setting for both earbuds), triple tap, long press, stem swipe, the new pinch gestures, auto pause, sound quality, low latency, the FreeBuds 7 equalizer presets (including Symphony, Movie, Podcast, Game and Sport) and dual connect. Until now only its documentation page had been imported by the upstream sync, so 1.0.0 did not recognise it.
+- A new test fails the build when a device document from upstream has no matching device profile, so the weekly upstream sync pull request is held for review instead of merging a device the app doesn't support.
+
 ## 1.0.0 (2026-12-17)
 
 - Noise control wording: the widget's "Cancel" button, which read like a dismiss action, is now "Cancellation"; modes are "Cancellation", "Awareness" and "Off" everywhere. Widget mode buttons stack the icon above the label so the text has room.

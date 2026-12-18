@@ -21,6 +21,10 @@ class EqualizerHandler(
     private val noRead: Boolean = false,
     private val customRows: Int = 10,
     private val customMax: Int = 3,
+    /** Presets the device only takes as one exact parameter list (id to params, sent in that order). */
+    private val rawPresets: Map<Int, List<Pair<Int, ByteArray>>> = emptyMap(),
+    /** Don't offer the Symphony / Hi-Fi Live templates for new custom presets. */
+    private val hideTemplates: Boolean = false,
 ) : Handler("config_eq") {
     override val commands = setOf(Cmd.EQ_READ)
     override val ignored = setOf(Cmd.EQ_WRITE)
@@ -38,7 +42,7 @@ class EqualizerHandler(
         if (fakeBuiltIn) {
             FAKE.forEach { defaults += PresetRow(it.id, it.label, null) }
             FAKE.forEach { overrides[it.id] = it.hex.hexToBytes() }
-        } else if (custom) {
+        } else if (custom && !hideTemplates) {
             FAKE.forEach { defaults += PresetRow(null, it.label, it.hex.hexToBytes()) }
         }
         rows = ArrayList(defaults)
@@ -105,7 +109,7 @@ class EqualizerHandler(
                 bands = bands ?: currentRow?.data?.toBands(),
                 saved = changesSaved,
                 maxCustom = if (custom) customMax else 0,
-                templates = if (custom && !fakeBuiltIn) FAKE.map { it.label } else emptyList(),
+                templates = if (custom && !fakeBuiltIn && !hideTemplates) FAKE.map { it.label } else emptyList(),
                 canEditCurrent = custom && currentRow?.data != null && currentRow.id != null,
             )
         update { it.copy(equalizer = eq) }
@@ -151,8 +155,11 @@ class EqualizerHandler(
         }
 
         val finalData = modeData
+        val raw = if (!create) rawPresets[modeId] else null
         var packet =
-            if (finalData != null) {
+            if (raw != null) {
+                HuaweiPacket.change(Cmd.EQ_WRITE, *raw.toTypedArray())
+            } else if (finalData != null) {
                 HuaweiPacket.change(Cmd.EQ_WRITE, *payload(modeId, modeLabel, finalData, 1))
             } else {
                 HuaweiPacket.change(Cmd.EQ_WRITE, 1 to modeId)

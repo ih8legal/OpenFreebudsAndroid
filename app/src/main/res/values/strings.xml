@@ -90,6 +90,7 @@
     <string name="group_triple_tap">Triple tap</string>
     <string name="group_long_press">Press and hold</string>
     <string name="group_other">Other</string>
+    <string name="group_pinch">Pinch</string>
     <string name="action_double_left">Left earbud</string>
     <string name="action_double_right">Right earbud</string>
     <string name="action_in_call">While on a call</string>
@@ -98,6 +99,9 @@
     <string name="action_cycle_left">Left earbud modes</string>
     <string name="action_cycle_right">Right earbud modes</string>
     <string name="action_long_legacy">Press and hold</string>
+    <string name="action_pinch_once">Pinch once</string>
+    <string name="action_pinch_twice">Pinch twice</string>
+    <string name="action_pinch_three">Pinch three times</string>
     <string name="action_swipe">Swipe on stem</string>
     <string name="action_power">Double press power button</string>
     <string name="tap_action_off">No action</string>
@@ -141,6 +145,10 @@
     <string name="eq_preset_voices">Voices</string>
     <string name="eq_preset_symphony">Symphony</string>
     <string name="eq_preset_hi_fi_live">Hi-Fi Live</string>
+    <string name="eq_preset_movie">Movie</string>
+    <string name="eq_preset_podcast">Podcast</string>
+    <string name="eq_preset_game">Game</string>
+    <string name="eq_preset_sport">Sport</string>
     <string name="eq_unknown_preset">Preset %1$s</string>
 
     <!-- Dual connect -->

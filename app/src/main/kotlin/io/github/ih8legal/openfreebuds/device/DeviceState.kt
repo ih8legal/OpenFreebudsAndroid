@@ -69,6 +69,9 @@ enum class ActionId {
     LONG_LEGACY,
     SWIPE,
     POWER,
+    PINCH_PLAY_PAUSE,
+    PINCH_NEXT,
+    PINCH_PREV,
 }
 
 data class ActionOption(val code: Int, val key: String)

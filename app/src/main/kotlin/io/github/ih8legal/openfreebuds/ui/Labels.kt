@@ -42,6 +42,9 @@ fun actionTitle(id: ActionId): Int =
         ActionId.LONG_LEGACY -> R.string.action_long_legacy
         ActionId.SWIPE -> R.string.action_swipe
         ActionId.POWER -> R.string.action_power
+        ActionId.PINCH_PLAY_PAUSE -> R.string.action_pinch_once
+        ActionId.PINCH_NEXT -> R.string.action_pinch_twice
+        ActionId.PINCH_PREV -> R.string.action_pinch_three
     }
 
 @StringRes
@@ -85,6 +88,10 @@ fun presetLabel(context: Context, label: String): String =
         "equalizer_preset_voices", "equalizer_preset_voice" -> context.getString(R.string.eq_preset_voices)
         "equalizer_preset_symphony" -> context.getString(R.string.eq_preset_symphony)
         "equalizer_preset_hi_fi_live" -> context.getString(R.string.eq_preset_hi_fi_live)
+        "equalizer_preset_movie" -> context.getString(R.string.eq_preset_movie)
+        "equalizer_preset_podcast" -> context.getString(R.string.eq_preset_podcast)
+        "equalizer_preset_game" -> context.getString(R.string.eq_preset_game)
+        "equalizer_preset_sport" -> context.getString(R.string.eq_preset_sport)
         else ->
             if (label.startsWith("preset_") || label.startsWith("unknown_")) {
                 context.getString(R.string.eq_unknown_preset, label.substringAfter('_'))
