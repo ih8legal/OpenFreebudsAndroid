@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.0.2 (2026-12-19)
+
+Maintenance release.
+
 ## 1.0.1 (2026-12-18)
 
 - HUAWEI FreeBuds 7 is now supported, ported from upstream's driver: noise cancellation with levels, double tap (one linked setting for both earbuds), triple tap, long press, stem swipe, the new pinch gestures, auto pause, sound quality, low latency, the FreeBuds 7 equalizer presets (including Symphony, Movie, Podcast, Game and Sport) and dual connect. Until now only its documentation page had been imported by the upstream sync, so 1.0.0 did not recognise it.

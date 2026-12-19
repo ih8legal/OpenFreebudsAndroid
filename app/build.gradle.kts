@@ -13,8 +13,8 @@ android {
         targetSdk = 37
         // Literal values on purpose: F-Droid's update check reads them straight from this file.
         // The release workflow rewrites both lines (versionCode = major * 10000 + minor * 100 + patch).
-        versionCode = 10001
-        versionName = "1.0.1"
+        versionCode = 10002
+        versionName = "1.0.2"
     }
 
     signingConfigs {
