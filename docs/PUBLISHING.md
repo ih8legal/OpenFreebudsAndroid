@@ -31,7 +31,7 @@ before they merge (settings in `.coderabbit.yaml`, checklist in `.github/pull_re
 3. Wait for CI and CodeRabbit, answer or fix its comments (`@coderabbitai` in a comment talks to it), then squash-merge.
 
 `main` is protected by a repository ruleset ("Protect main"): changes need a pull request, the *Build APK* check
-(`apk`) must pass, review threads must be resolved, and only squash merges are allowed. Repository admins can bypass it.
+(`apk`) must pass, review threads must be resolved, and only squash merges are allowed. Repository admins can bypass it. The rules are kept in `.github/rulesets/protect-main.json` (Settings, Rules, Rulesets, New ruleset, Import a ruleset).
 CodeRabbit does not review automatically on a repository with fewer than 10 stars: comment `@coderabbitai review`
 on the pull request to start it.
 
