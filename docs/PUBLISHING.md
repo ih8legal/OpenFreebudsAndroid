@@ -30,8 +30,19 @@ before they merge (settings in `.coderabbit.yaml`, checklist in `.github/pull_re
    (melianmiko/OpenFreebuds). Check that the base repository says `ih8legal/OpenFreebudsAndroid` before you press *Create*.
 3. Wait for CI and CodeRabbit, answer or fix its comments (`@coderabbitai` in a comment talks to it), then squash-merge.
 
-The release workflow still commits the version bump straight to `main`, and the weekly upstream sync merges its own
-pull request. Both are bot commits and are left alone.
+`main` is protected by a repository ruleset ("Protect main"): changes need a pull request, the *Build APK* check
+(`apk`) must pass, review threads must be resolved, and only squash merges are allowed. Repository admins can bypass it.
+CodeRabbit does not review automatically on a repository with fewer than 10 stars: comment `@coderabbitai review`
+on the pull request to start it.
+
+The weekly upstream sync merges its own pull request, which satisfies the rules. The release workflow commits the
+version bump and the tag straight to `main`, so it needs an admin's token:
+
+1. GitHub, Settings, Developer settings, Fine-grained tokens: new token, resource owner = you, only this repository,
+   permission *Contents: Read and write*, no expiry shorter than you are willing to renew.
+2. Repository, Settings, Secrets and variables, Actions: new secret `RELEASE_PAT` with that token.
+
+Without `RELEASE_PAT` the release stops at its first step with an error that says so.
 
 ### When a sync pull request is left open ("needs a manual port")
 
