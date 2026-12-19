@@ -87,7 +87,7 @@ internal object GeneratedProfiles {
                 AutoPauseHandler(),
                 SoundQualityHandler(),
                 LowLatencyHandler(),
-                EqualizerHandler(presets = linkedMapOf(5 to "default", 9 to "voices", 2 to "hardbass", 201 to "symphony", 13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport"), custom = true, hideTemplates = true, rawPresets = mapOf(201 to "5a001d002b490101c902010a050101030afb141e0a0000e7f60a000403323031c367")),
+                EqualizerHandler(presets = linkedMapOf(5 to "default", 9 to "voices", 2 to "hardbass", 201 to "symphony", 13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport"), custom = true, hideLabels = listOf("Symphony", "Hi-Fi"), rawPresets = mapOf(201 to "5a001d002b490101c902010a050101030afb141e0a0000e7f60a000403323031c367")),
                 VoiceLanguageHandler(),
                 DualConnectHandler(autoConnect = false),
             )
@@ -147,18 +147,21 @@ internal object GeneratedProfiles {
         DeviceProfile("freebuds_pro_5", "HUAWEI FreeBuds Pro 5", 1) {
             listOf(
                 InfoHandler(),
-                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true),
+                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true, adaptiveAwareness = true),
                 BatteryHandler(),
                 SoundQualityHandler(),
+                EqualizerHandler(presets = linkedMapOf(18 to "tchaikovsky_balance", 19 to "tchaikovsky_concert", 5 to "default", 9 to "voices", 2 to "hardbass", 201 to "symphony", 13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport", 17 to "adaptive_eq"), custom = true, hideLabels = listOf("Symphony"), rawPresets = mapOf(201 to "5a001d002b490101c902010a050101030afb141e0a0000e7f60a000403323031c367")),
                 AutoPauseHandler(),
                 DualConnectHandler(),
                 InEarHandler(),
                 VoiceLanguageHandler(),
-                doubleTap(),
-                LongTapSplitHandler(right = true),
+                doubleTap(inCall = true, knownOnly = true, linked = true, optionsMap = linkedMapOf(-1 to "tap_action_off", 1 to "tap_action_pause")),
+                tripleTap(knownOnly = true),
+                LongTapSplitHandler(right = true, assistant = true),
                 SwipeHandler(),
+                PinchHandler(),
+                PinchExtHandler(listOf(PinchSpec(left = ActionId.PINCH_CALL_ONCE, right = null, gestureType = 0, scene = 1, options = linkedMapOf(-1 to "tap_action_off", 0 to "tap_action_answer"), shared = true), PinchSpec(left = ActionId.PINCH_CALL_TWICE, right = null, gestureType = 1, scene = 1, options = linkedMapOf(-1 to "tap_action_off", 1 to "tap_action_reject"), shared = true), PinchSpec(left = ActionId.PINCH_HOLD_LEFT, right = ActionId.PINCH_HOLD_RIGHT, gestureType = 3, scene = 0, options = linkedMapOf(-1 to "tap_action_off", 5 to "tap_action_assistant", 6 to "tap_action_switch_anc"), shared = false))),
                 LowLatencyHandler(),
-                EqualizerHandler(custom = true),
             )
         }
 

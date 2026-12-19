@@ -117,6 +117,8 @@ class AncHandler(
     private val cancelLevels: Boolean = false,
     private val dynamic: Boolean = false,
     private val voiceBoost: Boolean = false,
+    /** Awareness also offers an adaptive level (FreeBuds Pro 5). */
+    adaptiveAwareness: Boolean = false,
 ) : Handler("anc_global") {
     override val commands = setOf(Cmd.ANC_READ)
     override val ignored = setOf(Cmd.ANC_WRITE)
@@ -132,7 +134,12 @@ class AncHandler(
             if (dynamic) add(CancelLevel.DYNAMIC)
         }
 
-    val awareLevelOptions: List<Int> = listOf(AwareLevel.VOICE_BOOST, AwareLevel.NORMAL)
+    val awareLevelOptions: List<Int> =
+        buildList {
+            add(AwareLevel.VOICE_BOOST)
+            add(AwareLevel.NORMAL)
+            if (adaptiveAwareness) add(AwareLevel.ADAPTIVE)
+        }
 
     override suspend fun onInit() {
         val reply = send(HuaweiPacket.read(Cmd.ANC_READ, 1, 2)) ?: return
@@ -252,7 +259,8 @@ class TapHandler(
                 optionsMap.toOptions()
             }
         packet.find(1).singleSigned()?.let { publishAction(ActionSetting(left, it, options)) }
-        packet.find(2).singleSigned()?.let { publishAction(ActionSetting(right, it, options)) }
+        // A linked setting is one value for both earbuds; like upstream, ignore the right earbud's own value.
+        packet.find(if (linked) 1 else 2).singleSigned()?.let { publishAction(ActionSetting(right, it, options)) }
         if (inCall) {
             packet.find(4).singleSigned()?.let { publishAction(ActionSetting(call, it, CALL_OPTIONS.toOptions())) }
         }
@@ -288,6 +296,8 @@ class LongTapSplitHandler(
     private val inCall: Boolean = false,
     private val anc: Boolean = true,
     extraOptions: Boolean = false,
+    /** Offer "assistant" for the long press without the volume options (FreeBuds Pro 5). */
+    assistant: Boolean = false,
 ) : Handler("gesture_long_split") {
     override val commands =
         setOf(
@@ -299,8 +309,8 @@ class LongTapSplitHandler(
 
     private val longTapOptions =
         linkedMapOf(-1 to "tap_action_off", 10 to "tap_action_switch_anc").apply {
+            if (assistant || extraOptions) put(0, "tap_action_assistant")
             if (extraOptions) {
-                put(0, "tap_action_assistant")
                 put(18, "tap_action_vol_up")
                 put(19, "tap_action_vol_down")
             }
@@ -453,6 +463,63 @@ class PinchHandler : Handler("gesture_pinch") {
 
     private companion object {
         const val PINCH_CONTEXT_MEDIA = 0x02
+    }
+}
+
+/** One configurable pinch gesture of [PinchExtHandler]. [right] is null when only one earbud is shown. */
+class PinchSpec(
+    val left: ActionId,
+    val right: ActionId?,
+    val gestureType: Int,
+    val scene: Int,
+    val options: Map<Int, String>,
+    /** One setting for both earbuds. */
+    val shared: Boolean = false,
+)
+
+/**
+ * Pinch-in-call and pinch-and-hold gestures (FreeBuds Pro 5). Every gesture is addressed by its type and
+ * scene; the earbuds answer reads with the current action in parameter 3 (left) and 4 (right).
+ */
+class PinchExtHandler(private val specs: List<PinchSpec>) : Handler("gesture_pinch_ext") {
+    override val commands = setOf(Cmd.PINCH_READ)
+    override val ignored = setOf(Cmd.PINCH_WRITE)
+
+    fun handles(id: ActionId) = specs.any { it.left == id || it.right == id }
+
+    override suspend fun onInit() {
+        for (spec in specs) {
+            send(HuaweiPacket.change(Cmd.PINCH_READ, 1 to spec.gestureType, 2 to spec.scene))?.let { onPackage(it) }
+        }
+    }
+
+    override suspend fun onPackage(packet: HuaweiPacket) {
+        if (packet.command != Cmd.PINCH_READ) return
+        val spec =
+            specs.firstOrNull {
+                packet.find(1).singleSigned() == it.gestureType && packet.find(2).singleSigned() == it.scene
+            } ?: return
+        val leftValue = packet.find(3).singleSigned()
+        val rightValue = packet.find(4).singleSigned()
+        val options = spec.options.toOptions()
+        if (spec.shared) {
+            (leftValue ?: rightValue)?.let { publishAction(ActionSetting(spec.left, it, options)) }
+        } else {
+            leftValue?.let { publishAction(ActionSetting(spec.left, it, options)) }
+            if (spec.right != null) rightValue?.let { publishAction(ActionSetting(spec.right, it, options)) }
+        }
+    }
+
+    suspend fun set(id: ActionId, code: Int) {
+        val spec = specs.firstOrNull { it.left == id || it.right == id } ?: return
+        val params =
+            when {
+                spec.shared -> arrayOf(1 to spec.gestureType, 2 to spec.scene, 3 to code, 4 to code)
+                id == spec.left -> arrayOf(1 to spec.gestureType, 2 to spec.scene, 3 to code)
+                else -> arrayOf(1 to spec.gestureType, 2 to spec.scene, 4 to code)
+            }
+        send(HuaweiPacket.change(Cmd.PINCH_WRITE, *params))
+        publishAction(ActionSetting(id, code, spec.options.toOptions()))
     }
 }
 

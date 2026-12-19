@@ -78,8 +78,14 @@ Each model's profile (which features the app offers for it) is generated from up
 
 ## Install
 
-- **F-Droid** and **IzzyOnDroid**: submission in progress, see [docs/PUBLISHING.md](docs/PUBLISHING.md).
-- **GitHub releases**: signed APKs are attached to every [release](../../releases).
+[<img src="docs/badges/badge-obtainium.png" alt="Get it on Obtainium" height="56">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22io.github.ih8legal.openfreebuds%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Fih8legal%2FOpenFreebudsAndroid%22%2C%22author%22%3A%22ih8legal%22%2C%22name%22%3A%22OpenFreebuds%20Android%22%7D)
+
+- **Obtainium** (recommended for now): installs from the GitHub releases and notifies you about every new
+  version. Tap the badge above on your phone, or in Obtainium choose *Add app* and paste
+  `https://github.com/ih8legal/OpenFreebudsAndroid`. If the badge does nothing, use the second way.
+- **GitHub releases**: signed APKs are attached to every [release](../../releases). Download the `.apk`
+  and open it; updates are manual.
+- **F-Droid** and **IzzyOnDroid**: not available yet, see [docs/PUBLISHING.md](docs/PUBLISHING.md).
 - **CI builds**: every push produces a debug APK; open the latest run of the *Build APK* workflow and download
   the `OpenFreebuds-debug-apk` artifact.
 
@@ -128,6 +134,8 @@ The Kotlin code in `app/` is a port of the Python driver in `openfreebuds/driver
 sources, history and README are kept in this repository's
 [`upstream` branch](../../tree/upstream) and at [melianmiko/OpenFreebuds](https://github.com/melianmiko/OpenFreebuds).
 Thank you to everyone who documented and tested these devices there.
+
+The "Get it on Obtainium" badge image comes from [Obtainium](https://github.com/ImranR98/Obtainium) (GPL-3.0).
 
 Other credits:
 

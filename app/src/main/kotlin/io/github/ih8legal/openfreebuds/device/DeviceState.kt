@@ -44,6 +44,7 @@ object CancelLevel {
 object AwareLevel {
     const val VOICE_BOOST = 1
     const val NORMAL = 2
+    const val ADAPTIVE = 4
 }
 
 data class Anc(
@@ -72,6 +73,10 @@ enum class ActionId {
     PINCH_PLAY_PAUSE,
     PINCH_NEXT,
     PINCH_PREV,
+    PINCH_CALL_ONCE,
+    PINCH_CALL_TWICE,
+    PINCH_HOLD_LEFT,
+    PINCH_HOLD_RIGHT,
 }
 
 data class ActionOption(val code: Int, val key: String)

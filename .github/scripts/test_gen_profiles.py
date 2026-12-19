@@ -78,8 +78,31 @@ class Translation(unittest.TestCase):
         self.assertTrue(d.ok, d.problems)
         self.assertEqual(d.handlers, [
             'EqualizerHandler(presets = linkedMapOf(5 to "default", 201 to "symphony"), custom = true, '
-            f'hideTemplates = true, rawPresets = mapOf(201 to "{FRAME.lower()}"))'
+            f'hideLabels = listOf("Symphony", "Hi-Fi"), rawPresets = mapOf(201 to "{FRAME.lower()}"))'
         ])
+
+    def test_new_flags_and_pinch_ext(self):
+        d, *_ = driver("""
+            self.handlers = [
+                OfbHuaweiAncHandler(w_cancel_lvl=True, w_voice_boost=True, w_awareness_adaptive=True),
+                OfbHuaweiActionLongTapSplitHandler(w_right=True, w_assistant=True),
+                OfbHuaweiActionPinchExtHandler([
+                    HuaweiPinchSpec("pinch_call_once", 0, 1, {-1: "tap_action_off", 0: "tap_action_answer"}, shared=True),
+                    HuaweiPinchSpec("pinch_hold", 3, 0, {-1: "tap_action_off", 5: "tap_action_assistant"}, w_right=True),
+                ]),
+            ]
+        """)
+        self.assertTrue(d.ok, d.problems)
+        self.assertEqual(d.handlers[:2], [
+            "AncHandler(cancelLevels = true, voiceBoost = true, adaptiveAwareness = true)",
+            "LongTapSplitHandler(right = true, assistant = true)",
+        ])
+        self.assertEqual(d.handlers[2],
+            'PinchExtHandler(listOf('
+            'PinchSpec(left = ActionId.PINCH_CALL_ONCE, right = null, gestureType = 0, scene = 1, '
+            'options = linkedMapOf(-1 to "tap_action_off", 0 to "tap_action_answer"), shared = true), '
+            'PinchSpec(left = ActionId.PINCH_HOLD_LEFT, right = ActionId.PINCH_HOLD_RIGHT, gestureType = 3, scene = 0, '
+            'options = linkedMapOf(-1 to "tap_action_off", 5 to "tap_action_assistant"), shared = false)))')
 
     def test_tap_options_map_from_module_constant(self):
         source = tree({"buds_9": """
@@ -125,6 +148,9 @@ class NeedsPort(unittest.TestCase):
 
     def test_positional_arguments(self):
         self.check("self.handlers = [OfbHuaweiBatteryHandler(False)]", "positional")
+
+    def test_unknown_pinch_gesture(self):
+        self.check('self.handlers = [OfbHuaweiActionPinchExtHandler([HuaweiPinchSpec("pinch_wave", 1, 1, {-1: "tap_action_off"})])]', "pinch_wave")
 
     def test_non_literal_flag(self):
         self.check("self.handlers = [OfbHuaweiBatteryHandler(w_tws=something())]", "not understood")

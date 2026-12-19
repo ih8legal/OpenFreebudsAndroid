@@ -70,7 +70,7 @@ class FreeBuds7Test {
                         session.receive(
                             HuaweiPacket.response(
                                 Cmd.DUAL_TAP_READ,
-                                1 to byteArrayOf(1), 2 to byteArrayOf(1), 3 to byteArrayOf(1, 2, 7, 33),
+                                1 to byteArrayOf(1), 2 to byteArrayOf(2), 3 to byteArrayOf(1, 2, 7, 33),
                             ),
                         )
                     }
@@ -79,6 +79,8 @@ class FreeBuds7Test {
             tap.init()
             val options = session.state.value.actions[ActionId.DOUBLE_LEFT]!!.options.map { it.code }
             assertEquals(listOf(1, 2, 7), options)
+            // Linked: the right earbud shows the shared (left) value, whatever it reports itself.
+            assertEquals(1, session.state.value.actions[ActionId.DOUBLE_RIGHT]!!.current)
 
             written.clear()
             session.setAction(ActionId.DOUBLE_RIGHT, 2) // must return without any ACK
@@ -115,7 +117,7 @@ class FreeBuds7Test {
             assertTrue("equalizer_preset_symphony" in labels)
             assertTrue("equalizer_preset_movie" in labels)
             assertTrue("equalizer_preset_sport" in labels)
-            assertTrue(state.templates.isEmpty())
+            assertEquals(listOf("equalizer_preset_symphony", "equalizer_preset_hi_fi_live"), state.templates)
 
             written.clear()
             eq.selectPreset("equalizer_preset_symphony")

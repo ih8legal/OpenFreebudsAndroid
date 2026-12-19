@@ -62,6 +62,7 @@
     <string name="level_ultra">Ultra</string>
     <string name="level_dynamic">Dynamic</string>
     <string name="level_voice_boost">Voice boost</string>
+    <string name="level_adaptive">Adaptive</string>
     <string name="section_settings">Earbud settings</string>
     <string name="section_earbuds">Earbuds</string>
     <string name="field_device_summary">Which paired earbuds to control</string>
@@ -102,6 +103,10 @@
     <string name="action_pinch_once">Pinch once</string>
     <string name="action_pinch_twice">Pinch twice</string>
     <string name="action_pinch_three">Pinch three times</string>
+    <string name="action_pinch_call_once">Pinch once (in call)</string>
+    <string name="action_pinch_call_twice">Pinch twice (in call)</string>
+    <string name="action_pinch_hold_left">Pinch and hold, left</string>
+    <string name="action_pinch_hold_right">Pinch and hold, right</string>
     <string name="action_swipe">Swipe on stem</string>
     <string name="action_power">Double press power button</string>
     <string name="tap_action_off">No action</string>
@@ -111,6 +116,7 @@
     <string name="tap_action_assistant">Voice assistant</string>
     <string name="tap_action_switch_anc">Switch noise cancellation</string>
     <string name="tap_action_answer">Answer or end call</string>
+    <string name="tap_action_reject">Reject call</string>
     <string name="tap_action_vol_up">Volume up</string>
     <string name="tap_action_vol_down">Volume down</string>
     <string name="tap_action_change_volume">Change volume</string>
@@ -149,6 +155,9 @@
     <string name="eq_preset_podcast">Podcast</string>
     <string name="eq_preset_game">Game</string>
     <string name="eq_preset_sport">Sport</string>
+    <string name="eq_preset_tchaikovsky_balance">Tchaikovsky: Balanced</string>
+    <string name="eq_preset_tchaikovsky_concert">Tchaikovsky: Concert</string>
+    <string name="eq_preset_adaptive_eq">Adaptive EQ</string>
     <string name="eq_unknown_preset">Preset %1$s</string>
 
     <!-- Dual connect -->

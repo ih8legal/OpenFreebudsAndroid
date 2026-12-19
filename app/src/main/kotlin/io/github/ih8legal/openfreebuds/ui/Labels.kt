@@ -27,7 +27,12 @@ fun cancelLevelLabel(level: Int): Int =
     }
 
 @StringRes
-fun awareLevelLabel(level: Int): Int = if (level == AwareLevel.VOICE_BOOST) R.string.level_voice_boost else R.string.level_normal
+fun awareLevelLabel(level: Int): Int =
+    when (level) {
+        AwareLevel.VOICE_BOOST -> R.string.level_voice_boost
+        AwareLevel.ADAPTIVE -> R.string.level_adaptive
+        else -> R.string.level_normal
+    }
 
 @StringRes
 fun actionTitle(id: ActionId): Int =
@@ -45,6 +50,10 @@ fun actionTitle(id: ActionId): Int =
         ActionId.PINCH_PLAY_PAUSE -> R.string.action_pinch_once
         ActionId.PINCH_NEXT -> R.string.action_pinch_twice
         ActionId.PINCH_PREV -> R.string.action_pinch_three
+        ActionId.PINCH_CALL_ONCE -> R.string.action_pinch_call_once
+        ActionId.PINCH_CALL_TWICE -> R.string.action_pinch_call_twice
+        ActionId.PINCH_HOLD_LEFT -> R.string.action_pinch_hold_left
+        ActionId.PINCH_HOLD_RIGHT -> R.string.action_pinch_hold_right
     }
 
 @StringRes
@@ -57,6 +66,7 @@ private fun optionRes(key: String): Int? =
         "tap_action_assistant" -> R.string.tap_action_assistant
         "tap_action_switch_anc" -> R.string.tap_action_switch_anc
         "tap_action_answer" -> R.string.tap_action_answer
+        "tap_action_reject" -> R.string.tap_action_reject
         "tap_action_vol_up" -> R.string.tap_action_vol_up
         "tap_action_vol_down" -> R.string.tap_action_vol_down
         "tap_action_change_volume" -> R.string.tap_action_change_volume
@@ -92,6 +102,9 @@ fun presetLabel(context: Context, label: String): String =
         "equalizer_preset_podcast" -> context.getString(R.string.eq_preset_podcast)
         "equalizer_preset_game" -> context.getString(R.string.eq_preset_game)
         "equalizer_preset_sport" -> context.getString(R.string.eq_preset_sport)
+        "equalizer_preset_tchaikovsky_balance" -> context.getString(R.string.eq_preset_tchaikovsky_balance)
+        "equalizer_preset_tchaikovsky_concert" -> context.getString(R.string.eq_preset_tchaikovsky_concert)
+        "equalizer_preset_adaptive_eq" -> context.getString(R.string.eq_preset_adaptive_eq)
         else ->
             if (label.startsWith("preset_") || label.startsWith("unknown_")) {
                 context.getString(R.string.eq_unknown_preset, label.substringAfter('_'))

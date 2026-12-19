@@ -54,12 +54,15 @@ TITLE_OVERRIDES = {
 }
 
 # Preset names the app has a label for (ui/Labels.kt presetLabel).
-KNOWN_PRESETS = {"default", "hardbass", "treble", "voices", "voice", "symphony", "movie", "podcast", "game", "sport"}
+KNOWN_PRESETS = {
+    "default", "hardbass", "treble", "voices", "voice", "symphony", "movie", "podcast", "game", "sport",
+    "tchaikovsky_balance", "tchaikovsky_concert", "adaptive_eq",
+}
 # Gesture option names the app has a label for (ui/Labels.kt optionRes).
 KNOWN_TAP_OPTIONS = {
     "tap_action_off", "tap_action_pause", "tap_action_next", "tap_action_prev", "tap_action_assistant",
     "tap_action_switch_anc", "tap_action_answer", "tap_action_vol_up", "tap_action_vol_down",
-    "tap_action_change_volume", "tap_action_switch_device",
+    "tap_action_change_volume", "tap_action_switch_device", "tap_action_reject",
 }
 
 CAMEL_PREFIX = {"freebuds": "freeBuds", "freeclip": "freeClip", "freelace": "freeLace"}
@@ -212,13 +215,10 @@ def equalizer(kw: Kw) -> str:
             args.append(f"{kt} = {kw[py]}")
     if "w_hide_custom_labels" in kw:
         labels = kw["w_hide_custom_labels"]
-        if not isinstance(labels, list) or not all(isinstance(x, str) for x in labels):
-            raise Unmapped("w_hide_custom_labels must be a list of names")
+        if not isinstance(labels, list) or not all(isinstance(x, str) and re.fullmatch(r"[A-Za-z0-9 .\-]{1,32}", x) for x in labels):
+            raise Unmapped("w_hide_custom_labels must be a list of plain names")
         if labels:
-            # The app only has the two built-in templates (Symphony, Hi-Fi Live); hiding is all or nothing.
-            if not {"symphony", "hi-fi"} <= {x.lower() for x in labels}:
-                raise Unmapped(f"w_hide_custom_labels {labels} cannot be mapped (the app hides both templates or none)")
-            args.append("hideTemplates = true")
+            args.append("hideLabels = listOf(" + ", ".join(f'"{x}"' for x in labels) + ")")
     if "w_raw_packets" in kw:
         packets = kw["w_raw_packets"]
         if not isinstance(packets, dict) or not packets:
@@ -241,20 +241,68 @@ def check_frame(frame: bytes) -> None:
         raise Unmapped("w_raw_packets: value is not a complete Huawei frame")
 
 
+# Pinch gestures configured through HuaweiPinchSpec(prop_prefix, gesture_type, scene, options, ...).
+# prop_prefix -> (left ActionId, right ActionId or None); the app has a label for each of these.
+PINCH_PREFIXES = {
+    "pinch_call_once": ("PINCH_CALL_ONCE", None),
+    "pinch_call_twice": ("PINCH_CALL_TWICE", None),
+    "pinch_hold": ("PINCH_HOLD_LEFT", "PINCH_HOLD_RIGHT"),
+}
+
+
+def pinch_ext(element: ast.Call, consts: dict) -> str:
+    if element.keywords or len(element.args) != 1 or not isinstance(element.args[0], ast.List) or not element.args[0].elts:
+        raise Unmapped("OfbHuaweiActionPinchExtHandler expects one list of HuaweiPinchSpec(...)")
+    specs = []
+    for spec in element.args[0].elts:
+        if not (isinstance(spec, ast.Call) and getattr(spec.func, "id", "") == "HuaweiPinchSpec" and len(spec.args) == 4):
+            raise Unmapped(f"pinch spec at line {spec.lineno} is not HuaweiPinchSpec(prefix, type, scene, options, ...)")
+        prefix, gesture, scene, options = (evaluate(a, consts) for a in spec.args)
+        kw = {k.arg: evaluate(k.value, consts) for k in spec.keywords}
+        unknown = sorted(set(kw) - {"shared", "w_right"})
+        if unknown:
+            raise Unmapped(f"HuaweiPinchSpec: options {unknown} are not supported")
+        if prefix not in PINCH_PREFIXES:
+            raise Unmapped(f"pinch gesture {prefix!r} has no label in the app yet")
+        for name, value in (("gesture type", gesture), ("scene", scene)):
+            if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value <= 255:
+                raise Unmapped(f"pinch {name} must be a byte")
+        shared = kotlin_bool(kw.get("shared", False))
+        left, right = PINCH_PREFIXES[prefix]
+        if right is not None and not kw.get("w_right", True):
+            right = None
+        if right is not None and shared == "true":
+            raise Unmapped("a shared pinch gesture has a single setting")
+        specs.append(
+            f"PinchSpec(left = ActionId.{left}, right = {'ActionId.' + right if right else 'null'}, "
+            f"gestureType = {gesture}, scene = {scene}, options = {kotlin_int_map(options, KNOWN_TAP_OPTIONS, 'pinch options')}, shared = {shared})"
+        )
+    return "PinchExtHandler(listOf(" + ", ".join(specs) + "))"
+
+
+SPECIAL = {"OfbHuaweiActionPinchExtHandler": pinch_ext}
+
 HANDLERS = {
     "OfbHuaweiLogsHandler": simple("DropLogsHandler"),
     "OfbHuaweiInfoHandler": simple("InfoHandler"),
     "OfbHuaweiStateInEarHandler": simple("InEarHandler"),
     "OfbHuaweiBatteryHandler": with_flags("BatteryHandler", {"w_tws": "tws"}),
     "OfbHuaweiAncHandler": with_flags(
-        "AncHandler", {"w_cancel_lvl": "cancelLevels", "w_cancel_dynamic": "dynamic", "w_voice_boost": "voiceBoost"}
+        "AncHandler",
+        {
+            "w_cancel_lvl": "cancelLevels", "w_cancel_dynamic": "dynamic", "w_voice_boost": "voiceBoost",
+            "w_awareness_adaptive": "adaptiveAwareness",
+        }
     ),
     "OfbHuaweiAncLegacyChangeHandler": simple("AncLegacyChangeHandler"),
     "OfbHuaweiActionDoubleTapHandler": tap("doubleTap"),
     "OfbHuaweiActionTripleTapHandler": tap("tripleTap"),
     "OfbHuaweiActionLongTapSplitHandler": with_flags(
         "LongTapSplitHandler",
-        {"w_left": "left", "w_right": "right", "w_in_call": "inCall", "w_anc": "anc", "w_extra_options": "extraOptions"},
+        {
+            "w_left": "left", "w_right": "right", "w_in_call": "inCall", "w_anc": "anc",
+            "w_extra_options": "extraOptions", "w_assistant": "assistant",
+        },
     ),
     "OfbHuaweiActionLongTapHandler": simple("LongTapLegacyHandler"),
     "OfbHuaweiActionsPowerButtonHandler": simple("PowerButtonHandler"),
@@ -380,6 +428,9 @@ def translate_handlers(listing: ast.List, consts: dict) -> list[str]:
         if not (isinstance(element, ast.Call) and isinstance(element.func, ast.Name)):
             raise Unmapped(f"handler at line {element.lineno} is not a plain constructor call")
         name = element.func.id
+        if name in SPECIAL:
+            expressions.append((name, SPECIAL[name](element, consts)))
+            continue
         if name not in HANDLERS:
             raise Unmapped(f"handler {name} (line {element.lineno}) has no Kotlin counterpart yet")
         if element.args:

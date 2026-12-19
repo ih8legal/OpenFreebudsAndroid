@@ -26,8 +26,8 @@ class EqualizerHandler(
      * frame as hex). Like upstream, the frame is sent as it is and no reply is awaited.
      */
     private val rawPresets: Map<Int, String> = emptyMap(),
-    /** Don't offer the Symphony / Hi-Fi Live templates for new custom presets. */
-    private val hideTemplates: Boolean = false,
+    /** Custom presets the earbuds report whose name contains one of these (any case) are not shown. */
+    private val hideLabels: List<String> = emptyList(),
 ) : Handler("config_eq") {
     override val commands = setOf(Cmd.EQ_READ)
     override val ignored = setOf(Cmd.EQ_WRITE)
@@ -45,7 +45,7 @@ class EqualizerHandler(
         if (fakeBuiltIn) {
             FAKE.forEach { defaults += PresetRow(it.id, it.label, null) }
             FAKE.forEach { overrides[it.id] = it.hex.hexToBytes() }
-        } else if (custom && !hideTemplates) {
+        } else if (custom) {
             FAKE.forEach { defaults += PresetRow(null, it.label, it.hex.hexToBytes()) }
         }
         rows = ArrayList(defaults)
@@ -75,7 +75,9 @@ class EqualizerHandler(
         if (custom && customModes.isNotEmpty()) {
             var offset = 0
             while (offset < customModes.size) {
-                parseCustom(customModes.copyOfRange(offset, minOf(offset + 36, customModes.size)))?.let { rows += it }
+                parseCustom(customModes.copyOfRange(offset, minOf(offset + 36, customModes.size)))?.let { row ->
+                    if (hideLabels.none { row.label.contains(it, ignoreCase = true) }) rows += row
+                }
                 offset += 36
             }
         }
@@ -112,7 +114,7 @@ class EqualizerHandler(
                 bands = bands ?: currentRow?.data?.toBands(),
                 saved = changesSaved,
                 maxCustom = if (custom) customMax else 0,
-                templates = if (custom && !fakeBuiltIn && !hideTemplates) FAKE.map { it.label } else emptyList(),
+                templates = if (custom && !fakeBuiltIn) FAKE.map { it.label } else emptyList(),
                 canEditCurrent = custom && currentRow?.data != null && currentRow.id != null,
             )
         update { it.copy(equalizer = eq) }
