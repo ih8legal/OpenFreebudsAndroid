@@ -19,6 +19,20 @@ a handler, or a new driver uses a handler or option the generator does not know.
 untested, and a merged sync PR now *does* change what the app does (it can add or change a device profile), so
 the app only gets it with the next release you run.
 
+## Working in pull requests
+
+Changes go to a branch, then a pull request into `main`, so CI and [CodeRabbit](https://coderabbit.ai) review them
+before they merge (settings in `.coderabbit.yaml`, checklist in `.github/pull_request_template.md`).
+
+1. Branch (`feat/...`, `fix/...`) and push. The *Build APK* workflow runs on every branch.
+2. Open the pull request **in this repository**: `gh pr create --repo ih8legal/OpenFreebudsAndroid --base main`.
+   This repository is a fork, and GitHub's "Compare & pull request" button defaults to the upstream project
+   (melianmiko/OpenFreebuds). Check that the base repository says `ih8legal/OpenFreebudsAndroid` before you press *Create*.
+3. Wait for CI and CodeRabbit, answer or fix its comments (`@coderabbitai` in a comment talks to it), then squash-merge.
+
+The release workflow still commits the version bump straight to `main`, and the weekly upstream sync merges its own
+pull request. Both are bot commits and are left alone.
+
 ### When a sync pull request is left open ("needs a manual port")
 
 The pull request body lists what the generator could not translate. Either
