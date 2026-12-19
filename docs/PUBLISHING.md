@@ -53,7 +53,7 @@ Actions > Release > Run workflow > enter a version such as `1.0.1`. It moves the
 
 ## F-Droid (main repository)
 
-1. Make the first release (`1.0.0`) so the tag `v1.0.0` exists.
+1. Use the latest release tag (currently `v1.0.1`); `fdroid/io.github.ih8legal.openfreebuds.yml` already points at it.
 2. Fork https://gitlab.com/fdroid/fdroiddata, copy `fdroid/io.github.ih8legal.openfreebuds.yml` to
    `metadata/io.github.ih8legal.openfreebuds.yml`, open a merge request and answer the reviewers. Read the
    [inclusion policy](https://f-droid.org/docs/Inclusion_Policy/) first. Likely review points: the app name
