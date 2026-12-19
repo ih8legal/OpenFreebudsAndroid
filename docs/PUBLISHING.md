@@ -44,6 +44,11 @@ version bump and the tag straight to `main`, so it needs an admin's token:
 
 Without `RELEASE_PAT` the release stops at its first step with an error that says so.
 
+If a release stops after the version commit reached `main` but before the tag exists (the "Bump version" step failed on
+its last lines), do not run the workflow again: it would find nothing under `## Unreleased`. Create the tag by hand on
+that commit instead (`git tag vX.Y.Z <commit> && git push origin vX.Y.Z`); a pushed `v*` tag starts the build and publish
+jobs on its own.
+
 ### When a sync pull request is left open ("needs a manual port")
 
 The pull request body lists what the generator could not translate. Either
