@@ -52,26 +52,6 @@ internal object GeneratedProfiles {
             )
         }
 
-    val freeBuds6i =
-        DeviceProfile("freebuds_6i", "HUAWEI FreeBuds 6i", 1) {
-            listOf(
-                InfoHandler(),
-                InEarHandler(),
-                BatteryHandler(),
-                AncHandler(cancelLevels = true, dynamic = true),
-                doubleTap(inCall = true),
-                tripleTap(),
-                LongTapSplitHandler(right = true),
-                SwipeHandler(),
-                AutoPauseHandler(),
-                SoundQualityHandler(),
-                LowLatencyHandler(),
-                EqualizerHandler(presets = linkedMapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices"), custom = true, fakeBuiltIn = true),
-                VoiceLanguageHandler(),
-                DualConnectHandler(autoConnect = false),
-            )
-        }
-
     val freeBuds7 =
         DeviceProfile("freebuds_7", "HUAWEI FreeBuds 7", 1) {
             listOf(
@@ -143,28 +123,6 @@ internal object GeneratedProfiles {
             )
         }
 
-    val freeBudsPro5 =
-        DeviceProfile("freebuds_pro_5", "HUAWEI FreeBuds Pro 5", 1) {
-            listOf(
-                InfoHandler(),
-                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true, adaptiveAwareness = true),
-                BatteryHandler(),
-                SoundQualityHandler(),
-                EqualizerHandler(presets = linkedMapOf(18 to "tchaikovsky_balance", 19 to "tchaikovsky_concert", 5 to "default", 9 to "voices", 2 to "hardbass", 201 to "symphony", 13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport", 17 to "adaptive_eq"), custom = true, hideLabels = listOf("Symphony"), rawPresets = mapOf(201 to "5a001d002b490101c902010a050101030afb141e0a0000e7f60a000403323031c367")),
-                AutoPauseHandler(),
-                DualConnectHandler(),
-                InEarHandler(),
-                VoiceLanguageHandler(),
-                doubleTap(inCall = true, knownOnly = true, linked = true, optionsMap = linkedMapOf(-1 to "tap_action_off", 1 to "tap_action_pause")),
-                tripleTap(knownOnly = true),
-                LongTapSplitHandler(right = true, assistant = true),
-                SwipeHandler(),
-                PinchHandler(),
-                PinchExtHandler(listOf(PinchSpec(left = ActionId.PINCH_CALL_ONCE, right = null, gestureType = 0, scene = 1, options = linkedMapOf(-1 to "tap_action_off", 0 to "tap_action_answer"), shared = true), PinchSpec(left = ActionId.PINCH_CALL_TWICE, right = null, gestureType = 1, scene = 1, options = linkedMapOf(-1 to "tap_action_off", 1 to "tap_action_reject"), shared = true), PinchSpec(left = ActionId.PINCH_HOLD_LEFT, right = ActionId.PINCH_HOLD_RIGHT, gestureType = 3, scene = 0, options = linkedMapOf(-1 to "tap_action_off", 5 to "tap_action_assistant", 6 to "tap_action_switch_anc"), shared = false))),
-                LowLatencyHandler(),
-            )
-        }
-
     val freeBudsSe =
         DeviceProfile("freebuds_se", "HUAWEI FreeBuds SE", 16) {
             listOf(
@@ -195,11 +153,12 @@ internal object GeneratedProfiles {
                 DropLogsHandler(),
                 InfoHandler(),
                 BatteryHandler(),
-                AncHandler(cancelLevels = true, dynamic = true),
+                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true),
                 doubleTap(inCall = true),
                 tripleTap(),
                 LongTapSplitHandler(right = true, extraOptions = true),
-                EqualizerHandler(presets = linkedMapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices")),
+                VoiceLanguageHandler(),
+                EqualizerHandler(presets = linkedMapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices"), custom = true),
                 LowLatencyHandler(),
             )
         }
@@ -286,13 +245,11 @@ internal object GeneratedProfiles {
             "FreeBuds 3" to freeBuds3,
             "HUAWEI FreeBuds 4i" to freeBuds4i,
             "HUAWEI FreeBuds 5i" to freeBuds5i,
-            "HUAWEI FreeBuds 6i" to freeBuds6i,
             "HUAWEI FreeBuds 7" to freeBuds7,
             "HUAWEI FreeBuds Pro" to freeBudsPro,
             "HUAWEI FreeBuds Pro 2" to freeBudsPro2,
             "HUAWEI FreeBuds Pro 3" to freeBudsPro3,
             "HUAWEI FreeBuds Pro 4" to freeBudsPro3,
-            "HUAWEI FreeBuds Pro 5" to freeBudsPro5,
             "HUAWEI FreeClip" to freeBudsPro3,
             "HUAWEI FreeClip 2" to freeClip2,
             "HUAWEI FreeBuds SE" to freeBudsSe,
