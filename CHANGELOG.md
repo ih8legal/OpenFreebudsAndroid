@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.0 (2026-12-31)
+
 - HUAWEI FreeBuds 7i is supported, ported from upstream's driver, with the wear state shown for each earbud.
 - FreeBuds SE 4: voice boost for awareness mode, voice prompt language and custom equalizer presets.
 - FreeBuds 6i: voice boost for awareness mode, and the long press during a call can reject the call.

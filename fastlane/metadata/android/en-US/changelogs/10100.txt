@@ -1,0 +1,4 @@
+- HUAWEI FreeBuds 7i is supported, ported from upstream's driver, with the wear state shown for each earbud.
+- FreeBuds SE 4: voice boost for awareness mode, voice prompt language and custom equalizer presets.
+- FreeBuds 6i: voice boost for awareness mode, and the long press during a call can reject the call.
+- FreeBuds Pro 5: wear detection also looks at the case, so one earbud in and the other in its case counts as "in ear".
