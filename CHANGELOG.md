@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.1.1 (2026-12-31)
+
 - The About screen now has a privacy summary and a button that opens the full privacy policy in your browser.
 
 ## 1.1.0 (2026-12-31)

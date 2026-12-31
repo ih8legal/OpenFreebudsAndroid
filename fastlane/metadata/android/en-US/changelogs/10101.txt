@@ -1,0 +1,1 @@
+- The About screen now has a privacy summary and a button that opens the full privacy policy in your browser.
