@@ -130,8 +130,12 @@ class EqualizerHandler(
             5 to action,
         )
 
-    /** Select a preset by label. An unknown label creates a new custom preset with that name. */
-    suspend fun selectPreset(label: String) {
+    /**
+     * Select a preset by label. An unknown label creates a new custom preset with that name, shortened to what the
+     * earbuds can store; if a preset with the shortened name already exists, that one is selected instead.
+     */
+    suspend fun selectPreset(requested: String) {
+        val label = if (rows.any { it.label == requested }) requested else fitLabel(requested)
         val candidates = rows.filter { it.label == label }
         val customIds = rows.filter { it.data != null && it.id != null }.map { it.id!! }
         var modeId = 0

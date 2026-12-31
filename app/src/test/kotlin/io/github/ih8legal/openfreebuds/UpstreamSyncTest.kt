@@ -9,6 +9,7 @@ import io.github.ih8legal.openfreebuds.device.InEarHandler
 import io.github.ih8legal.openfreebuds.device.LongTapSplitHandler
 import io.github.ih8legal.openfreebuds.device.Profiles
 import io.github.ih8legal.openfreebuds.protocol.HuaweiPacket
+import io.github.ih8legal.openfreebuds.protocol.hexToBytes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -62,6 +63,62 @@ class UpstreamSyncTest {
             session.handler<LongTapSplitHandler>()!!.init()
             val call = session.state.value.actions[ActionId.LONG_CALL]!!
             assertEquals(listOf("tap_action_off", "tap_action_reject"), call.options.map { it.key })
+            scope.cancel()
+        }
+
+    /** Packets captured from real FreeBuds 7i, from upstream's test_buds7i.py. */
+    @Test
+    fun freeBuds7iWearStateUsesTheFirstTwoValues() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Default)
+            val session = HuaweiSession(scope, GeneratedProfiles.freeBuds7i) { }
+            val handler = session.handler<InEarHandler>()!!
+
+            suspend fun wear(hex: String): Triple<Int?, Int?, Boolean?> {
+                handler.onPackage(HuaweiPacket.fromBytes(hex.hexToBytes())!!)
+                return session.state.value.let { Triple(it.earLeft, it.earRight, it.inEar) }
+            }
+            assertEquals(Triple(0, 0, false), wear("5a000f002b25010100020100030100040100363f"))
+            assertEquals(Triple(1, 1, true), wear("5a000f002b25010101020101030100040100e11b"))
+            assertEquals(Triple(1, 0, false), wear("5a000f002b25010101020100030100040100597a"))
+            scope.cancel()
+        }
+
+    @Test
+    fun longPresetNamesDoNotCreateTwins() =
+        runBlocking {
+            val scope = CoroutineScope(Dispatchers.Default)
+            // Earbuds that store custom presets like the real ones: 36 byte rows with a 24 byte label field.
+            val stored = LinkedHashMap<Int, ByteArray>()
+            var current = 1
+            lateinit var session: HuaweiSession
+            session =
+                HuaweiSession(scope, GeneratedProfiles.freeBuds7i) { bytes ->
+                    val packet = HuaweiPacket.fromBytes(bytes)!!
+                    when (packet.command) {
+                        Cmd.EQ_WRITE -> {
+                            current = packet.find(1).single().toInt() and 0xFF
+                            val data = packet.find(3)
+                            if (data.isNotEmpty()) {
+                                stored[current] = byteArrayOf(current.toByte(), data.size.toByte()) + data + packet.find(4).copyOf(24)
+                            }
+                            session.receive(HuaweiPacket.response(Cmd.EQ_WRITE, 127 to byteArrayOf(0, 1, 0x86.toByte(), 0xA0.toByte())))
+                        }
+                        Cmd.EQ_READ -> {
+                            val rows = stored.values.fold(ByteArray(0)) { all, row -> all + row }
+                            session.receive(HuaweiPacket.response(Cmd.EQ_READ, 2 to current, 8 to rows))
+                        }
+                    }
+                }
+            val eq = session.handler<EqualizerHandler>()!!
+            eq.init()
+            val name = "\u00e9".repeat(12) // 24 bytes
+            eq.selectPreset(name + "A")
+            assertEquals(name, session.state.value.equalizer!!.current)
+            // Cut to the same 24 bytes: selects the preset above instead of adding a second one with its name.
+            eq.selectPreset(name + "B")
+            assertEquals(1, session.state.value.equalizer!!.presets.count { it.label == name })
+            assertEquals(setOf(100), stored.keys)
             scope.cancel()
         }
 

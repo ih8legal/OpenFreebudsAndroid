@@ -634,12 +634,13 @@ object InEarCache {
  * third the right one; older models send just two (left, right). 1 means in ear.
  */
 class InEarHandler(
-    /** Accepted for parity with upstream; the app always asks for the current state, models that do not answer stay silent. */
-    @Suppress("unused") private val read: Boolean = false,
     /**
-     * Parameters 3 and 4 say whether each earbud is in its case (FreeBuds Pro 5), so a single worn earbud with
-     * the other one in the case counts as "in ear". Parameters 1 and 2 are then the worn flags of left and right.
+     * Upstream reads the wear state of this model (FreeBuds 7i, Pro 5), which tells its layout: parameters 1 and 2
+     * are the worn flags of left and right, 3 and 4 say whether each one is in the case. Other models keep the
+     * layout seen on the Pro 4. The app itself asks every model; those that do not answer stay silent.
      */
+    private val read: Boolean = false,
+    /** Upstream also asks this model for parameters 3 and 4. The app always does, so it means the same as [read]. */
     private val inCase: Boolean = false,
 ) : Handler("tws_in_ear") {
     override val commands = setOf(Cmd.IN_EAR_EVENT, Cmd.IN_EAR_EVENT_2)
@@ -665,7 +666,7 @@ class InEarHandler(
     }
 
     private fun apply(packet: HuaweiPacket) {
-        if (packet.command == Cmd.IN_EAR_EVENT_2 && inCase) {
+        if (packet.command == Cmd.IN_EAR_EVENT_2 && (read || inCase)) {
             applyWithCase(packet)
             return
         }
