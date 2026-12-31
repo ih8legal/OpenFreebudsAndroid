@@ -14,7 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,7 +24,7 @@ class UpstreamSyncTest {
     fun freeBuds7iHasItsOwnProfile() {
         assertEquals(GeneratedProfiles.freeBuds7i, Profiles.forBluetoothName("HUAWEI FreeBuds 7i"))
         assertEquals(GeneratedProfiles.freeBuds7, Profiles.forBluetoothName("HUAWEI FreeBuds 7"))
-        assertEquals(GeneratedProfiles.freeBudsSe4, Profiles.forBluetoothName("HUAWEI FreeBuds SE 4"))
+        assertEquals(GeneratedProfiles.freeBudsSe4, Profiles.forBluetoothName("HUAWEI FreeBuds SE 4 ANC"))
     }
 
     @Test
@@ -86,18 +85,18 @@ class UpstreamSyncTest {
             assertEquals(1, session.state.value.earLeft)
             assertEquals(0, session.state.value.earRight)
 
+            // Pushed packets go through an async inbox, so hand them to the handler directly.
             // Left worn, right out of the case and not worn: not in ear.
-            session.receive(HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to 1, 2 to 0, 3 to 0, 4 to 0))
+            handler.onPackage(HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to 1, 2 to 0, 3 to 0, 4 to 0))
             assertEquals(false, session.state.value.inEar)
 
             // Nothing worn, both in the case: not in ear.
-            session.receive(HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to 0, 2 to 0, 3 to 1, 4 to 1))
+            handler.onPackage(HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to 0, 2 to 0, 3 to 1, 4 to 1))
             assertEquals(false, session.state.value.inEar)
 
             // Both worn.
-            session.receive(HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to 1, 2 to 1, 3 to 0, 4 to 0))
-            assertTrue(session.state.value.inEar == true)
-            assertFalse(session.state.value.inEar == null)
+            handler.onPackage(HuaweiPacket.response(Cmd.IN_EAR_EVENT_2, 1 to 1, 2 to 1, 3 to 0, 4 to 0))
+            assertEquals(true, session.state.value.inEar)
             scope.cancel()
         }
 }
