@@ -49,6 +49,8 @@ its last lines), do not run the workflow again: it would find nothing under `## 
 that commit instead (`git tag vX.Y.Z <commit> && git push origin vX.Y.Z`); a pushed `v*` tag starts the build and publish
 jobs on its own.
 
+The weekly routine that ports what the workflow cannot, and its merge rules, are in [UPKEEP.md](UPKEEP.md).
+
 ### Features and devices the app does not have yet
 
 `.github/scripts/deferred_upstream.txt` lists upstream handlers and whole devices the app deliberately does not
