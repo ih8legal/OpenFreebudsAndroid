@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- HUAWEI FreeBuds 7i is supported, ported from upstream's driver.
+- FreeBuds SE 4: voice boost for awareness mode, voice prompt language and custom equalizer presets.
+- FreeBuds 6i: voice boost for awareness mode, and the long press during a call can reject the call.
+- FreeBuds Pro 5: wear detection also looks at the case, so one earbud in and the other in its case counts as "in ear".
+- Equalizer: preset names longer than the earbuds' 24 byte field are shortened instead of being silently dropped by the earbuds.
+- Not in the app yet, so those devices or features are left out: HONOR Earbuds X10 Pro and 3 Pro, spatial audio, the Pro 5 adaptive audio / conversation awareness switches, and ringing a lost earbud (FreeBuds 6i).
+
 ## 1.0.2 (2026-12-19)
 
 - Support for the newest FreeBuds Pro 5 settings from upstream: in-call pinch (answer / reject), pinch and hold, an adaptive awareness level, an "assistant" long press, linked double tap, and the new equalizer presets (Tchaikovsky: Balanced / Concert, Adaptive EQ, Symphony and more). Also fixes how hidden custom equalizer presets are filtered (FreeBuds 7, Pro 5) and makes a linked double tap show the same value for both earbuds.

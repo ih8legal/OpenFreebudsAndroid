@@ -163,6 +163,48 @@ class NeedsPort(unittest.TestCase):
         self.assertNotIn("val freeBuds9", gp.render(drivers, names))
 
 
+class Deferred(unittest.TestCase):
+    """deferred_upstream.txt: features and devices left out on purpose, without blocking the sync."""
+
+    def setUp(self):
+        self.saved = gp.DEFERRED_LIST
+        handle = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False)
+        handle.write("# comment\nhandler OfbHuaweiShinyNewHandler  # needs a screen\ndevice OfbDriverOther # new protocol\n")
+        handle.close()
+        gp.DEFERRED_LIST = pathlib.Path(handle.name)
+
+    def tearDown(self):
+        gp.DEFERRED_LIST = self.saved
+
+    def test_deferred_handler_is_skipped_but_known_ones_stay(self):
+        d, drivers, names = driver("self.handlers = [OfbHuaweiInfoHandler(), OfbHuaweiShinyNewHandler()]")
+        self.assertTrue(d.ok, d.problems)
+        self.assertEqual(d.handlers, ["InfoHandler()"])
+        self.assertEqual(d.skipped, ["OfbHuaweiShinyNewHandler"])
+        text = gp.report(drivers, [])
+        self.assertIn("Features left out for now", text)
+        self.assertIn("needs a screen", text)
+
+    def test_an_unlisted_unknown_handler_still_blocks(self):
+        d, *_ = driver("self.handlers = [OfbHuaweiOtherNewHandler()]")
+        self.assertFalse(d.ok)
+
+    def test_deferred_device_is_listed_and_not_generated(self):
+        source = tree({"other": "class OfbDriverOther(OfbDriverHuaweiGeneric):\n    x = 1\n    def __init__(self, a):\n        pass\n"},
+                      {"HONOR Other 1": "OfbDriverOther"})
+        drivers, names, _ = gp.load(source)
+        self.assertEqual(drivers[0].deferred, "new protocol")
+        self.assertTrue(drivers[0].ok)
+        text = gp.render(drivers, names)
+        self.assertIn('"HONOR Other 1",', text.split("deferredTitles")[1].split("byName")[0])
+        self.assertNotIn("val other", text)
+        self.assertIn("Not in the app yet", gp.report(drivers, []))
+
+    def test_bad_line_is_rejected(self):
+        gp.DEFERRED_LIST.write_text("handler\n")
+        self.assertRaises(SystemExit, gp.deferred)
+
+
 class Safety(unittest.TestCase):
     """Upstream text ends up in compiled Kotlin, so nothing unvalidated may pass through."""
 

@@ -58,10 +58,10 @@ internal object GeneratedProfiles {
                 InfoHandler(),
                 InEarHandler(),
                 BatteryHandler(),
-                AncHandler(cancelLevels = true, dynamic = true),
+                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true),
                 doubleTap(inCall = true),
                 tripleTap(),
-                LongTapSplitHandler(right = true),
+                LongTapSplitHandler(right = true, inCall = true, rejectCall = true),
                 SwipeHandler(),
                 AutoPauseHandler(),
                 SoundQualityHandler(),
@@ -89,6 +89,25 @@ internal object GeneratedProfiles {
                 LowLatencyHandler(),
                 EqualizerHandler(presets = linkedMapOf(5 to "default", 9 to "voices", 2 to "hardbass", 201 to "symphony", 13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport"), custom = true, hideLabels = listOf("Symphony", "Hi-Fi"), rawPresets = mapOf(201 to "5a001d002b490101c902010a050101030afb141e0a0000e7f60a000403323031c367")),
                 VoiceLanguageHandler(),
+                DualConnectHandler(autoConnect = false),
+            )
+        }
+
+    val freeBuds7i =
+        DeviceProfile("freebuds_7i", "HUAWEI FreeBuds 7i", 1) {
+            listOf(
+                InfoHandler(),
+                InEarHandler(read = true),
+                BatteryHandler(),
+                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true),
+                doubleTap(inCall = true),
+                tripleTap(),
+                LongTapSplitHandler(right = true),
+                SwipeHandler(),
+                AutoPauseHandler(),
+                SoundQualityHandler(),
+                LowLatencyHandler(),
+                EqualizerHandler(presets = linkedMapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices"), custom = true, fakeBuiltIn = true),
                 DualConnectHandler(autoConnect = false),
             )
         }
@@ -153,7 +172,7 @@ internal object GeneratedProfiles {
                 EqualizerHandler(presets = linkedMapOf(18 to "tchaikovsky_balance", 19 to "tchaikovsky_concert", 5 to "default", 9 to "voices", 2 to "hardbass", 201 to "symphony", 13 to "movie", 15 to "podcast", 14 to "game", 16 to "sport", 17 to "adaptive_eq"), custom = true, hideLabels = listOf("Symphony"), rawPresets = mapOf(201 to "5a001d002b490101c902010a050101030afb141e0a0000e7f60a000403323031c367")),
                 AutoPauseHandler(),
                 DualConnectHandler(),
-                InEarHandler(),
+                InEarHandler(read = true, inCase = true),
                 VoiceLanguageHandler(),
                 doubleTap(inCall = true, knownOnly = true, linked = true, optionsMap = linkedMapOf(-1 to "tap_action_off", 1 to "tap_action_pause")),
                 tripleTap(knownOnly = true),
@@ -195,11 +214,12 @@ internal object GeneratedProfiles {
                 DropLogsHandler(),
                 InfoHandler(),
                 BatteryHandler(),
-                AncHandler(cancelLevels = true, dynamic = true),
+                AncHandler(cancelLevels = true, dynamic = true, voiceBoost = true),
                 doubleTap(inCall = true),
                 tripleTap(),
                 LongTapSplitHandler(right = true, extraOptions = true),
-                EqualizerHandler(presets = linkedMapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices")),
+                VoiceLanguageHandler(),
+                EqualizerHandler(presets = linkedMapOf(1 to "default", 2 to "hardbass", 3 to "treble", 9 to "voices"), custom = true),
                 LowLatencyHandler(),
             )
         }
@@ -274,6 +294,14 @@ internal object GeneratedProfiles {
             )
         }
 
+    /** Models upstream documents that the app does not support yet (see deferred_upstream.txt). */
+    val deferredTitles: List<String> =
+        listOf(
+            "HONOR Earbuds 3 Pro",
+            "HONOR Earbuds X10 Pro",
+            "荣耀Earbuds X10 Pro",
+        )
+
     /** Bluetooth device names, in upstream's order. */
     val byName: Map<String, DeviceProfile> =
         linkedMapOf(
@@ -288,6 +316,7 @@ internal object GeneratedProfiles {
             "HUAWEI FreeBuds 5i" to freeBuds5i,
             "HUAWEI FreeBuds 6i" to freeBuds6i,
             "HUAWEI FreeBuds 7" to freeBuds7,
+            "HUAWEI FreeBuds 7i" to freeBuds7i,
             "HUAWEI FreeBuds Pro" to freeBudsPro,
             "HUAWEI FreeBuds Pro 2" to freeBudsPro2,
             "HUAWEI FreeBuds Pro 3" to freeBudsPro3,

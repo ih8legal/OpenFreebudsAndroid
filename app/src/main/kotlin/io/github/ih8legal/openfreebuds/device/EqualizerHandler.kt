@@ -125,7 +125,8 @@ class EqualizerHandler(
             1 to id,
             2 to data.size,
             3 to data,
-            4 to label,
+            // The built-in Symphony / Hi-Fi presets are labelled with their id, like HUAWEI AI Life does.
+            4 to (if (FAKE.any { it.id == id }) (id and 0xFF).toString() else fitLabel(label)),
             5 to action,
         )
 
@@ -221,6 +222,17 @@ class EqualizerHandler(
     private class Fake(val id: Int, val label: String, val hex: String)
 
     companion object {
+        internal const val MAX_LABEL_BYTES = 24
+
+        /** The earbuds keep labels in a 24 byte field and silently drop writes with a longer one. */
+        internal fun fitLabel(label: String): String {
+            var text = label
+            while (text.toByteArray(Charsets.UTF_8).size > MAX_LABEL_BYTES) {
+                text = text.substring(0, text.offsetByCodePoints(text.length, -1))
+            }
+            return text
+        }
+
         private val KNOWN =
             mapOf(
                 1 to "equalizer_preset_default",
