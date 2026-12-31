@@ -64,7 +64,7 @@ jobs:
       # sometimes answers HTTP 429 to shared CI runners. Cache the download and retry, so a rate limit
       # does not fail the build (and any pull request built from it).
       - name: Cache Robolectric runtime
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.m2/repository/org/robolectric
           key: robolectric-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -89,7 +89,7 @@ jobs:
       - name: Check that the release build (R8) still works
         run: ./gradlew :app:assembleRelease --stacktrace
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: OpenFreebuds-debug-apk
           path: app/build/outputs/apk/debug/*.apk
