@@ -22,6 +22,7 @@ import io.github.ih8legal.openfreebuds.R
 
 private const val UPSTREAM_URL = "https://github.com/melianmiko/OpenFreebuds"
 private const val SOURCE_URL = "https://github.com/ih8legal/OpenFreebudsAndroid"
+private const val PRIVACY_URL = "$SOURCE_URL/blob/main/PRIVACY.md"
 
 @Composable
 fun AboutScreen(snackbar: SnackbarHostState, onBack: () -> Unit) {
@@ -44,6 +45,17 @@ fun AboutScreen(snackbar: SnackbarHostState, onBack: () -> Unit) {
                 }
                 TextButton(onClick = { uri.openUri(UPSTREAM_URL) }, modifier = Modifier.padding(horizontal = 8.dp)) {
                     Text(stringResource(R.string.about_open_upstream))
+                }
+            }
+        }
+        // Google Play wants the privacy policy inside the app as well as in the store listing.
+        item {
+            SectionCard(stringResource(R.string.about_privacy)) {
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(stringResource(R.string.about_privacy_text), style = MaterialTheme.typography.bodyMedium)
+                }
+                TextButton(onClick = { uri.openUri(PRIVACY_URL) }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    Text(stringResource(R.string.about_open_privacy))
                 }
             }
         }

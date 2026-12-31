@@ -111,18 +111,13 @@ addresses) and are also shown in the README.
 Request inclusion at https://gitlab.com/IzzyOnDroid/repo (issue template). It reads the signed APK from GitHub
 releases, so the `release.yml` output is all it needs.
 
-## Google Play (later)
+## Google Play
 
-- Developer account: one-time US$25 fee. Personal accounts created after 13 Nov 2023 need a closed test with at
-  least 12 testers opted in for 14 days before production access
-  ([Google's rules](https://support.google.com/googleplay/android-developer/answer/14151465)).
-- Create the app (`io.github.ih8legal.openfreebuds`), fill the data-safety form (no data collected), content rating, and point
-  the privacy policy to `PRIVACY.md`. Use Play App Signing; upload the first AAB from the GitHub release by hand.
-- For automatic uploads: create a service account with Play Console access, store its JSON as secret
-  `PLAY_SERVICE_ACCOUNT_JSON`, and set the repository variable `PLAY_PUBLISH` to `true` (optionally `PLAY_TRACK`,
-  default `internal`).
-- Keep "HUAWEI"/"HONOR" out of the app title and make clear in the description that the app is unofficial.
-- GPL-3.0 allows free distribution on Play; as a derivative of OpenFreebuds, ask MelianMiko to confirm.
+Step by step with the answers for every form: [play/README.md](play/README.md).
+
+For automatic uploads after the first manual one: create a service account with Play Console access, store its JSON as
+secret `PLAY_SERVICE_ACCOUNT_JSON`, set the repository variable `PLAY_PUBLISH` to `true` and `PLAY_TRACK` to the track
+that should receive releases (default `internal`; the closed test has its own track name).
 
 ## Upstream relationship
 

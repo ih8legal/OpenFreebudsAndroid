@@ -39,7 +39,7 @@
     <string name="nav_voice_language_summary">Language of the spoken messages from your earbuds</string>
     <string name="nav_info">Device information</string>
     <string name="nav_info_summary">Model, firmware version and serial numbers</string>
-    <string name="nav_about_summary">Credits, license and source code</string>
+    <string name="nav_about_summary">Credits, privacy, license and source code</string>
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>
     <string name="nav_about">About and credits</string>
@@ -233,6 +233,9 @@
     <string name="about_credits">Credits</string>
     <string name="about_credit_upstream">OpenFreebuds by MelianMiko: the reverse-engineered protocol and device profiles this port is built on, and the original logo that the round icon is redrawn from.</string>
     <string name="about_credit_first">The first prototype of the quick settings tile was built with Google Antigravity.</string>
+    <string name="about_privacy">Privacy</string>
+    <string name="about_privacy_text">This app sends no data to anyone. It has no internet access, account, ads or tracking. It uses Bluetooth only to talk to the earbuds you select. Their Bluetooth address, your settings and what the app reads from the earbuds stay on your phone.</string>
+    <string name="about_open_privacy">Privacy policy</string>
     <string name="about_license">License</string>
     <string name="about_license_text">Licensed under the GNU General Public License v3.0 or later, the same license as OpenFreebuds. The source code is available on GitHub.</string>
     <string name="about_open_upstream">OpenFreebuds on GitHub</string>

@@ -69,8 +69,10 @@ background service or notification.
 
 ## Supported devices
 
-Same list as OpenFreebuds, see [docs/devices](docs/devices). Models that are marked untested there are
-untested here too. Pair the earbuds in the system Bluetooth settings first.
+Nearly the same list as OpenFreebuds, see [docs/devices](docs/devices). HONOR Earbuds X10 Pro and Earbuds 3 Pro, and a
+few newer features, are not in the app yet; they are listed in
+[`deferred_upstream.txt`](.github/scripts/deferred_upstream.txt). Only the FreeBuds Pro 4 has been tried with this app
+itself. Pair the earbuds in the system Bluetooth settings first.
 
 The list is imported from upstream automatically (see [Staying in sync with upstream](#staying-in-sync-with-upstream)).
 Each model's profile (which features the app offers for it) is generated from upstream's per-model drivers into
