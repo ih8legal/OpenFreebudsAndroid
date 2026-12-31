@@ -50,7 +50,8 @@ screenshots must not show serial numbers or Bluetooth addresses.
 ## 4. Closed test
 
 1. *Testing > Closed testing*: open the track, choose the countries, add the testers (an email list or a Google Group).
-2. Create a release and upload the `.aab` from the newest [GitHub release](../../../../releases).
+2. Create a release and upload the `.aab` from the newest [GitHub release](../../../../releases). It must be
+   1.1.1 or newer: older versions do not show the privacy policy in the app, which Google Play requires.
 3. **App signing** is decided on this first upload. The default lets Google create the key that users' copies are signed
    with. Copies from Play and from GitHub/Obtainium then have different signatures: a phone that has one must uninstall it
    before installing the other. This choice is hard to change later.

@@ -9,7 +9,7 @@ OpenFreebuds Android (`io.github.ih8legal.openfreebuds`) does not collect, trans
   paired devices and talk to the earbuds you select.
 - **What it reads.** Battery level, settings and device information (such as model, firmware version and serial numbers)
   are read from the earbuds and shown on your phone. They are never sent anywhere.
-- **What it keeps.** The selected device, your tile and widget options and the last known battery and noise control
+- **What it keeps.** The name and Bluetooth address of the selected earbuds, your tile and widget options and the last known battery and noise control
   state are kept in the app's private storage on your phone. Uninstalling the app, or clearing its storage in the
   system settings, deletes them.
 
