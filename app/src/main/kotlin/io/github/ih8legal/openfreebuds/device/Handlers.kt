@@ -298,6 +298,8 @@ class LongTapSplitHandler(
     extraOptions: Boolean = false,
     /** Offer "assistant" for the long press without the volume options (FreeBuds Pro 5). */
     assistant: Boolean = false,
+    /** The in-call long press can reject the call instead of "answer" (FreeBuds 6i). */
+    rejectCall: Boolean = false,
 ) : Handler("gesture_long_split") {
     override val commands =
         setOf(
@@ -315,7 +317,8 @@ class LongTapSplitHandler(
                 put(19, "tap_action_vol_down")
             }
         }
-    private val callOptions = linkedMapOf(-1 to "tap_action_off", 0 to "tap_action_answer")
+    private val callOptions =
+        linkedMapOf(-1 to "tap_action_off", 0 to (if (rejectCall) "tap_action_reject" else "tap_action_answer"))
     private val ancOptions =
         linkedMapOf(
             1 to "noise_control_off_on",
@@ -630,7 +633,16 @@ object InEarCache {
  * Newer models (seen on the FreeBuds Pro 4) send four values where the first is the left earbud and the
  * third the right one; older models send just two (left, right). 1 means in ear.
  */
-class InEarHandler : Handler("tws_in_ear") {
+class InEarHandler(
+    /**
+     * Upstream reads the wear state of this model (FreeBuds 7i, Pro 5), which tells its layout: parameters 1 and 2
+     * are the worn flags of left and right, 3 and 4 say whether each one is in the case. Other models keep the
+     * layout seen on the Pro 4. The app itself asks every model; those that do not answer stay silent.
+     */
+    private val read: Boolean = false,
+    /** Upstream also asks this model for parameters 3 and 4. The app always does, so it means the same as [read]. */
+    private val inCase: Boolean = false,
+) : Handler("tws_in_ear") {
     override val commands = setOf(Cmd.IN_EAR_EVENT, Cmd.IN_EAR_EVENT_2)
 
     // Not every model answers a read: do not hold up the other handlers waiting for it.
@@ -654,6 +666,10 @@ class InEarHandler : Handler("tws_in_ear") {
     }
 
     private fun apply(packet: HuaweiPacket) {
+        if (packet.command == Cmd.IN_EAR_EVENT_2 && (read || inCase)) {
+            applyWithCase(packet)
+            return
+        }
         if (packet.command == Cmd.IN_EAR_EVENT_2) {
             val modern = packet.params.containsKey(3)
             val first = packet.find(1)
@@ -672,9 +688,34 @@ class InEarHandler : Handler("tws_in_ear") {
         }
     }
 
-    private fun publish(left: Int?, right: Int?) {
+    /** Upstream's rule: at least one earbud worn, and every earbud that is not worn is in its case. */
+    private fun applyWithCase(packet: HuaweiPacket) {
+        val worn = listOf(packet.find(1), packet.find(2))
+        val cased = listOf(packet.find(3), packet.find(4))
+        val current = session.state.value
+        val left = if (worn[0].size == 1) worn[0][0].toInt() else current.earLeft
+        val right = if (worn[1].size == 1) worn[1][0].toInt() else current.earRight
+        val caseKnown = cased.all { it.size == 1 }
+        val inEar =
+            if (caseKnown) {
+                val wornNow = listOf(left == 1, right == 1)
+                val casedNow = cased.map { it[0].toInt() == 1 }
+                wornNow.any { it } && wornNow.indices.all { wornNow[it] || casedNow[it] }
+            } else {
+                null
+            }
+        publish(left, right, inEar)
+    }
+
+    private fun publish(left: Int?, right: Int?, inEarOverride: Boolean? = null) {
         InEarCache.put(session.deviceAddress, left, right)
-        update { it.copy(earLeft = left, earRight = right, inEar = if (left == null && right == null) null else left == 1 && right == 1) }
+        update {
+            it.copy(
+                earLeft = left,
+                earRight = right,
+                inEar = inEarOverride ?: if (left == null && right == null) null else left == 1 && right == 1,
+            )
+        }
     }
 }
 

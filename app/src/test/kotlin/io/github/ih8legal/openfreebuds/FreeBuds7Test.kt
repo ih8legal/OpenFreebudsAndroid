@@ -138,7 +138,8 @@ class DeviceDocsTest {
         val dir = listOf(java.io.File("../docs/devices"), java.io.File("docs/devices")).first { it.isDirectory }
         val titles = dir.listFiles { f -> f.extension == "md" }!!.map { it.useLines { lines -> lines.first() }.removePrefix("# ").trim() }
         assertTrue("no device documents found", titles.isNotEmpty())
-        val missing = titles.filter { !Profiles.knowsExactly(it) }
-        assertTrue("Device documents without a profile in DeviceProfile.kt: $missing", missing.isEmpty())
+        val deferred = GeneratedProfiles.deferredTitles.map { t -> t.lowercase().filter { it.isLetterOrDigit() } }.toSet()
+        val missing = titles.filter { !Profiles.knowsExactly(it) && it.lowercase().filter { c -> c.isLetterOrDigit() } !in deferred }
+        assertTrue("Device documents without a profile (port it, or list it in .github/scripts/deferred_upstream.txt): $missing", missing.isEmpty())
     }
 }

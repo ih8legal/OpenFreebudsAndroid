@@ -37,6 +37,7 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "app/src/main/kotlin/io/github/ih8legal/openfreebuds/device/GeneratedProfiles.kt"
 MANUAL_LIST = pathlib.Path(__file__).with_name("manual_profiles.txt")
+DEFERRED_LIST = pathlib.Path(__file__).with_name("deferred_upstream.txt")
 
 CONSTANTS_PY = "openfreebuds/driver/constants.py"
 PER_MODEL_DIR = "openfreebuds/driver/huawei/driver/per_model"
@@ -285,7 +286,7 @@ SPECIAL = {"OfbHuaweiActionPinchExtHandler": pinch_ext}
 HANDLERS = {
     "OfbHuaweiLogsHandler": simple("DropLogsHandler"),
     "OfbHuaweiInfoHandler": simple("InfoHandler"),
-    "OfbHuaweiStateInEarHandler": simple("InEarHandler"),
+    "OfbHuaweiStateInEarHandler": with_flags("InEarHandler", {"w_read": "read", "w_in_case": "inCase"}),
     "OfbHuaweiBatteryHandler": with_flags("BatteryHandler", {"w_tws": "tws"}),
     "OfbHuaweiAncHandler": with_flags(
         "AncHandler",
@@ -302,6 +303,7 @@ HANDLERS = {
         {
             "w_left": "left", "w_right": "right", "w_in_call": "inCall", "w_anc": "anc",
             "w_extra_options": "extraOptions", "w_assistant": "assistant",
+            "w_reject_call": "rejectCall",
         },
     ),
     "OfbHuaweiActionLongTapHandler": simple("LongTapLegacyHandler"),
@@ -331,6 +333,8 @@ class Driver:
     problems: list[str] = dataclasses.field(default_factory=list)
     names: list[str] = dataclasses.field(default_factory=list)  # Bluetooth names, filled in later
     manual: bool = False
+    deferred: str | None = None  # reason, when the whole device is deliberately not in the app yet
+    skipped: list[str] = dataclasses.field(default_factory=list)  # deferred handlers left out of this driver
 
     @property
     def ok(self) -> bool:
@@ -411,7 +415,7 @@ def parse_driver(node: ast.ClassDef, module: str, consts: dict) -> Driver:
                     if target.attr == "handlers":
                         if not isinstance(stmt.value, ast.List):
                             raise Unmapped("handlers is not a list literal")
-                        driver.handlers = translate_handlers(stmt.value, consts)
+                        driver.handlers = translate_handlers(stmt.value, consts, driver.skipped)
                         handlers_seen = True
                         continue
             raise Unmapped(f"statement at line {stmt.lineno} is not understood")
@@ -422,12 +426,18 @@ def parse_driver(node: ast.ClassDef, module: str, consts: dict) -> Driver:
     return driver
 
 
-def translate_handlers(listing: ast.List, consts: dict) -> list[str]:
+def translate_handlers(listing: ast.List, consts: dict, skipped: list[str] | None = None) -> list[str]:
     expressions: list[tuple[str, str]] = []  # (kotlin class, expression)
+    deferred_handlers, _ = deferred()
     for element in listing.elts:
         if not (isinstance(element, ast.Call) and isinstance(element.func, ast.Name)):
             raise Unmapped(f"handler at line {element.lineno} is not a plain constructor call")
         name = element.func.id
+        if name in deferred_handlers and name not in HANDLERS and name not in SPECIAL:
+            # A whole feature the app does not have yet: the device still works without it.
+            if skipped is not None and name not in skipped:
+                skipped.append(name)
+            continue
         if name in SPECIAL:
             expressions.append((name, SPECIAL[name](element, consts)))
             continue
@@ -500,10 +510,34 @@ def load(source) -> tuple[list[Driver], dict[str, str], list[str]]:
     for name, cls in names.items():
         drivers[cls].names.append(name)
     manual = manual_classes()
+    _, deferred_devices = deferred()
     for driver in drivers.values():
         driver.manual = driver.class_name in manual
+        if driver.class_name in deferred_devices:
+            driver.deferred = deferred_devices[driver.class_name]
+            driver.problems.clear()  # not needed until it is ported
     ordered = [d for d in drivers.values() if d.names]  # drivers no device name points at are not usable
     return ordered, names, warnings
+
+
+def deferred() -> tuple[dict[str, str], dict[str, str]]:
+    """Upstream handlers / devices the app deliberately does not have yet: ({handler: reason}, {device: reason}).
+
+    Lines look like `handler OfbHuaweiSpatialAudioHandler  # reason` or `device OfbDriverSomething  # reason`.
+    """
+    handlers: dict[str, str] = {}
+    devices: dict[str, str] = {}
+    if not DEFERRED_LIST.exists():
+        return handlers, devices
+    for line in DEFERRED_LIST.read_text().splitlines():
+        body, _, reason = line.partition("#")
+        parts = body.split()
+        if not parts:
+            continue
+        if len(parts) != 2 or parts[0] not in ("handler", "device") or not re.fullmatch(r"[A-Za-z0-9_]+", parts[1]):
+            raise SystemExit(f"deferred_upstream.txt: cannot read the line {line!r}")
+        (handlers if parts[0] == "handler" else devices)[parts[1]] = reason.strip() or "not ported yet"
+    return handlers, devices
 
 
 def manual_classes() -> set[str]:
@@ -522,7 +556,7 @@ def kotlin_string(text: str) -> str:
 
 
 def render(drivers: list[Driver], names: dict[str, str]) -> str:
-    generated = [d for d in drivers if d.ok and not d.manual]
+    generated = [d for d in drivers if d.ok and not d.manual and not d.deferred]
     out = [
         "// GENERATED by .github/scripts/gen_profiles.py from the drivers in melianmiko/OpenFreebuds",
         "// (openfreebuds/driver/huawei/driver/per_model and openfreebuds/driver/constants.py).",
@@ -541,6 +575,15 @@ def render(drivers: list[Driver], names: dict[str, str]) -> str:
         out.append("            )")
         out.append("        }")
         out.append("")
+    out.append("    /** Models upstream documents that the app does not support yet (see deferred_upstream.txt). */")
+    out.append("    val deferredTitles: List<String> =")
+    out.append("        listOf(")
+    for d in drivers:
+        if d.deferred:
+            for title in dict.fromkeys(d.names):
+                out.append(f"            {kotlin_string(title)},")
+    out.append("        )")
+    out.append("")
     out.append("    /** Bluetooth device names, in upstream's order. */")
     out.append("    val byName: Map<String, DeviceProfile> =")
     out.append("        linkedMapOf(")
@@ -555,13 +598,27 @@ def render(drivers: list[Driver], names: dict[str, str]) -> str:
 
 def report(drivers: list[Driver], warnings: list[str]) -> str:
     lines = ["### Device profiles", ""]
-    broken = [d for d in drivers if not d.ok and not d.manual]
+    broken = [d for d in drivers if not d.ok and not d.manual and not d.deferred]
     manual = [d for d in drivers if d.manual]
-    generated = [d for d in drivers if d.ok and not d.manual]
+    generated = [d for d in drivers if d.ok and not d.manual and not d.deferred]
+    postponed = [d for d in drivers if d.deferred]
     lines.append(f"Generated from upstream's drivers: {len(generated)} profile(s).")
     if manual:
         lines.append("Ported by hand (listed in `manual_profiles.txt`): " + ", ".join(f"`{d.class_name}`" for d in manual) + ".")
     lines.append("")
+    if postponed:
+        lines.append("**Not in the app yet** (listed in `deferred_upstream.txt`, shown as unsupported until ported):")
+        lines.append("")
+        lines += [f"- `{d.class_name}` ({', '.join(d.names)}): {d.deferred}" for d in postponed]
+        lines.append("")
+    left_out = {name: [d for d in drivers if name in d.skipped] for name in sorted({n for d in drivers for n in d.skipped})}
+    if left_out:
+        reasons = deferred()[0]
+        lines.append("**Features left out for now** (the devices work without them; see `deferred_upstream.txt`):")
+        lines.append("")
+        lines += [f"- `{name}` ({reasons.get(name, 'not ported yet')}): " + ", ".join(f"`{d.class_name}`" for d in users)
+                  for name, users in left_out.items()]
+        lines.append("")
     if broken:
         lines.append("**Needs a manual port** (the generator cannot translate these, so they are missing from the app until ported):")
         lines.append("")
@@ -574,7 +631,7 @@ def report(drivers: list[Driver], warnings: list[str]) -> str:
             "",
         ]
     else:
-        lines += ["Every upstream driver is covered, so this pull request can merge on its own once the build passes.", ""]
+        lines += ["Every upstream driver is translated or listed in `deferred_upstream.txt`, so the generated profiles are complete.", ""]
     for w in warnings:
         lines.append(f"- note: {w}")
     return "\n".join(lines).rstrip() + "\n"
@@ -595,7 +652,7 @@ def main() -> int:
     drivers, names, warnings = load(source)
     text = render(drivers, names)
     summary = report(drivers, warnings)
-    broken = [d for d in drivers if not d.ok and not d.manual]
+    broken = [d for d in drivers if not d.ok and not d.manual and not d.deferred]
 
     if args.report:
         pathlib.Path(args.report).write_text(summary)

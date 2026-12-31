@@ -1,0 +1,10 @@
+# Upstream features and devices the Android app does not have yet. The generator leaves them out (and says so in
+# the sync pull request) instead of blocking every other change. One entry per line:
+#   handler <upstream handler class>   # the handler is skipped in every driver that uses it
+#   device  <upstream driver class>    # the whole device is left out and listed as unsupported
+# Remove a line when the feature or device has been ported.
+handler OfbHuaweiSpatialAudioHandler   # spatial audio mode and effect: needs a settings screen
+handler OfbHuaweiFeatureSwitchHandler  # adaptive audio, alone noise, conversation awareness: needs switches
+handler OfbHuaweiFindEarbudsHandler    # ring an earbud: needs a screen and safety checks
+device OfbDriverHonorEarbudsX10Pro     # HONOR protocol (variable length TLVs, own settings handlers)
+device OfbDriverHonorEarbuds3Pro       # HONOR protocol (variable length TLVs, own settings handlers)

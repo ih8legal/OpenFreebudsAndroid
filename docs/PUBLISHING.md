@@ -49,6 +49,16 @@ its last lines), do not run the workflow again: it would find nothing under `## 
 that commit instead (`git tag vX.Y.Z <commit> && git push origin vX.Y.Z`); a pushed `v*` tag starts the build and publish
 jobs on its own.
 
+The weekly routine that ports what the workflow cannot, and its merge rules, are in [UPKEEP.md](UPKEEP.md).
+
+### Features and devices the app does not have yet
+
+`.github/scripts/deferred_upstream.txt` lists upstream handlers and whole devices the app deliberately does not
+support yet. The generator leaves a deferred handler out of every driver that uses it (the device keeps working
+without that feature) and leaves a deferred device out of the app; both show up in the sync pull request, and a
+deferred device is listed as unsupported in `GeneratedProfiles.deferredTitles` so the docs check still passes.
+Remove a line once the feature or device has been ported.
+
 ### When a sync pull request is left open ("needs a manual port")
 
 The pull request body lists what the generator could not translate. Either
