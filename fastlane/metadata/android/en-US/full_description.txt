@@ -1,4 +1,4 @@
-Control your HUAWEI and HONOR earbuds from your phone, without the official app. OpenFreebuds is an Android port of the open-source OpenFreebuds project and talks to the earbuds over Bluetooth using the same reverse-engineered protocol.
+Control your HUAWEI and HONOR earbuds from your phone, without the official app. This is an unofficial Android port of the open-source OpenFreebuds project. It talks to the earbuds over Bluetooth using the same reverse-engineered protocol.
 
 <b>Features</b>
 • Quick Settings tile: switch noise cancellation with one tap, battery of each earbud and the case in the tile
@@ -8,12 +8,18 @@ Control your HUAWEI and HONOR earbuds from your phone, without the official app.
 • Equalizer with presets and custom curves
 • Sound quality preference, low latency mode, pause when removed, in-ear status
 • Dual connect (multipoint) and voice prompt language
+• Home screen widget with battery levels and noise control
 • Device information
 
 <b>How it works</b>
 Pair your earbuds in the system Bluetooth settings first. The app only connects while it or the tile is open, and only when Android reports the earbuds as connected to your phone. There is no background service, no account, no ads, no tracking and no internet access.
 
 <b>Supported devices</b>
-Same list as OpenFreebuds, including FreeBuds Pro, Pro 2, Pro 3, Pro 4, Pro 5, FreeBuds 3, 4i, 5i, 6i, SE, SE 2, Studio, FreeClip, FreeClip 2, FreeLace Pro and HONOR Earbuds. Models marked untested upstream are untested here too.
+• HUAWEI FreeBuds Pro, Pro 2, Pro 3, Pro 4, Pro 5
+• HUAWEI FreeBuds 3, 4i, 5i, 6i, 7, 7i
+• HUAWEI FreeBuds SE, SE 2, SE 4 ANC, Studio
+• HUAWEI FreeClip, FreeClip 2, FreeLace Pro, FreeLace Pro 2
+• HONOR Earbuds 2, 2 SE, 2 Lite, S2
+Which features you get depends on the model. Support comes from the OpenFreebuds project; only the FreeBuds Pro 4 has been tried with this app itself, so please report what does not work on yours. HONOR Earbuds X10 Pro and Earbuds 3 Pro are not supported yet.
 
 This is an unofficial, independent port. It is not affiliated with or endorsed by the OpenFreebuds project, HUAWEI or HONOR; those names are trademarks of their owners. Free software under the GPL-3.0-or-later; based on OpenFreebuds by MelianMiko.

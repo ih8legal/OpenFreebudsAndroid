@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The privacy policy can be read in the app, under About.
+
 ## 1.1.0 (2026-12-31)
 
 - HUAWEI FreeBuds 7i is supported, ported from upstream's driver, with the wear state shown for each earbud.

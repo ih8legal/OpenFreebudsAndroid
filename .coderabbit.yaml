@@ -34,8 +34,6 @@ reviews:
     - path: "app/src/test/**"
       instructions: "Tests should fail when the behavior breaks; point out assertions that cannot fail."
   tools:
-    ktlint:
-      enabled: true
     actionlint:
       enabled: true
     gitleaks:
